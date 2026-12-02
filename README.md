@@ -167,6 +167,7 @@ o un JSON simple `{"CODIGO": ["Rack 1 · Sección 2 · Altura 3"]}`).
 | Archivo | Qué es |
 |---|---|
 | `index.html` | La app completa (encargados y auditores) |
+| `assets/ilustraciones/` | Ilustraciones del kit de diseño Índigo (deben quedar junto a `index.html`) |
 | `firestore.rules` | Reglas de seguridad para Firestore |
 | `firebase.json` | Configuración para publicar con Firebase Hosting |
 | `PROMPT.md` | Descripción completa de la app, para usar como prompt en otras herramientas |

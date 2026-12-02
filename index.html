@@ -9,30 +9,30 @@
 <title>Toma de Inventario</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
 <style>
 /* Layout: según las capturas de referencia — barra superior blanca, barra lateral clara, contenido amplio
    con títulos grandes, tarjetas con borde suave, acento verde azulado y ilustraciones de línea.
    Tema claro único por decisión de diseño (se fijan fondo y colores explícitos). */
 :root{
-  --bg:#FAFBFC; --surface:#FFFFFF; --surface-2:#F8FAFB; --surface-3:#EFF3F5; --line:#E6EBEF; --line-2:#D4DCE2;
-  --ink:#0F1A2A; --ink-2:#4A5568; --ink-3:#8792A2;
-  --accent:#12958F; --accent-2:#0E837E; --accent-top:#19A79F; --accent-ink:#FFFFFF; --accent-dark:#0B6560;
-  --accent-soft:#DFF3F1; --accent-softer:#F0F9F8; --accent-line:#B7E3DF;
-  --wh:#B26A05; --wh-soft:#FDF0DC; --wh-line:#F1D2A2;
-  --free:#1D9156; --free-soft:#E5F6EC; --free-dot:#A3ACBA;
-  --live:#2F6FEB; --live-soft:#E7EFFE; --live-dot:#3B7BF0;
-  --done:#1D9156; --done-soft:#DCF3E6; --done-dot:#22A55B;
-  --skip:#D63B3B; --skip-soft:#FDECEC; --skip-dot:#EA4747;
-  --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.03);
-  --shadow-md:0 4px 12px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.04);
-  --shadow-lg:0 24px 64px rgba(16,24,40,.18);
-  --shadow-btn:0 6px 16px rgba(18,149,143,.24);
-  --scrim:rgba(15,26,42,.42);
-  --f-display:'Plus Jakarta Sans','Inter',system-ui,sans-serif;
+  --bg:#FAF9FC; --surface:#FFFFFF; --surface-2:#F8F7FC; --surface-3:#F1EFF8; --line:#E4E1EF; --line-2:#D9D5E8;
+  --ink:#161735; --ink-2:#626781; --ink-3:#8D91A8;
+  --accent:#4036C8; --accent-2:#3026AA; --accent-top:#4036C8; --accent-ink:#FFFFFF; --accent-dark:#2E2696;
+  --accent-soft:#EEEBFF; --accent-softer:#F7F5FF; --accent-line:#DCD7FB;
+  --wh:#92580B; --wh-soft:#FFF1DC; --wh-line:#F2DFC2;
+  --free:#687287; --free-soft:#F0F1F5; --free-dot:#A3A9B9;
+  --live:#2564D6; --live-soft:#EAF1FF; --live-dot:#2F6BEA;
+  --done:#217C46; --done-soft:#E7F6EB; --done-dot:#2EA35A;
+  --skip:#B72837; --skip-soft:#FFF0F1; --skip-dot:#E5484D;
+  --shadow:0 1px 2px rgba(39,33,84,.04),0 3px 12px rgba(39,33,84,.04);
+  --shadow-md:0 4px 14px rgba(39,33,84,.07),0 1px 3px rgba(39,33,84,.04);
+  --shadow-lg:0 24px 64px rgba(31,25,82,.2);
+  --shadow-btn:0 4px 12px rgba(64,54,200,.22);
+  --scrim:rgba(23,20,44,.42);
+  --f-display:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --f-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --f-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --r:14px; --r-sm:10px; --bar-h:68px; --side-w:258px;
+  --r:14px; --r-sm:10px; --bar-h:68px; --side-w:262px;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -61,8 +61,8 @@ button{font:inherit;color:inherit}
 .btn:active{transform:translateY(1px)}
 .btn.primary{background:linear-gradient(180deg,var(--accent-top),var(--accent));border-color:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow-btn)}
 .btn.primary:hover{background:linear-gradient(180deg,var(--accent),var(--accent-2));border-color:var(--accent-2)}
-.btn.soft{background:#BFE8E3;border-color:#BFE8E3;color:var(--accent-dark);box-shadow:0 4px 12px rgba(18,149,143,.14)}
-.btn.soft:hover{background:#ADE0DA;border-color:#ADE0DA}
+.btn.soft{background:#EEEBFF;border-color:#EEEBFF;color:var(--accent-dark);box-shadow:0 4px 12px rgba(64,54,200,.14)}
+.btn.soft:hover{background:#E3DEFF;border-color:#E3DEFF}
 .btn.ghost{background:transparent;border-color:transparent;color:var(--ink-2);box-shadow:none}
 .btn.ghost:hover{background:var(--surface-3);color:var(--ink)}
 .btn.outline{background:var(--surface)}
@@ -80,7 +80,7 @@ button{font:inherit;color:inherit}
 .inp::placeholder{color:var(--ink-3)}
 textarea.inp{height:auto;padding:12px 14px;resize:vertical;line-height:1.45}
 .inp:hover{border-color:#B9C4CD}
-.inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(18,149,143,.14)}
+.inp:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(64,54,200,.14)}
 select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(135deg,var(--ink-2) 50%,transparent 50%);background-position:calc(100% - 19px) 20px,calc(100% - 14px) 20px;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
 .inp-ic{position:relative}
 .inp-ic svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink-3);width:20px;height:20px;pointer-events:none}
@@ -102,7 +102,7 @@ select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50
 .seg.sm button{padding:6px 12px;font-size:13.5px}
 .seg .n{font-variant-numeric:tabular-nums;color:var(--ink-3);font-size:12px}
 .seg.fill{background:var(--surface-3);border-color:transparent;box-shadow:none}
-.seg.fill button.on{background:linear-gradient(180deg,var(--accent-top),var(--accent));color:#fff;box-shadow:0 3px 8px rgba(18,149,143,.25)}
+.seg.fill button.on{background:linear-gradient(180deg,var(--accent-top),var(--accent));color:#fff;box-shadow:0 3px 8px rgba(64,54,200,.25)}
 
 .switch{display:inline-flex;align-items:center;gap:11px;cursor:pointer;font-size:14.5px;color:var(--ink);user-select:none;font-weight:500}
 .switch input{appearance:none;width:44px;height:26px;border-radius:999px;background:#DDE3E8;position:relative;cursor:pointer;transition:background .15s;margin:0;flex:none;box-shadow:inset 0 1px 2px rgba(16,24,40,.08)}
@@ -199,7 +199,7 @@ select.inp.inv-select{background-image:none;padding-right:34px}
 
 /* ---------- paneles */
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);min-width:0}
-.panel-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 22px;border-bottom:1px solid var(--line);background:#FCFDFD;border-radius:var(--r) var(--r) 0 0}
+.panel-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 22px;border-bottom:1px solid var(--line);background:#F7F5FD;border-radius:var(--r) var(--r) 0 0}
 .panel-h h3{display:flex;gap:11px;align-items:center;font-size:17.5px}
 .panel-h h3 svg{color:var(--accent);width:22px;height:22px}
 .panel-h > span{font-size:14px;color:var(--ink-2)}
@@ -313,7 +313,7 @@ select.inp.inv-select{background-image:none;padding-right:34px}
 .bod-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .bod-opt{appearance:none;text-align:left;display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:var(--r);border:1.5px solid var(--line);background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
 .bod-opt:hover:not(:disabled){border-color:var(--accent-line)}
-.bod-opt.on{border-color:var(--accent);background:var(--accent-softer);box-shadow:0 0 0 4px rgba(18,149,143,.12)}
+.bod-opt.on{border-color:var(--accent);background:var(--accent-softer);box-shadow:0 0 0 4px rgba(64,54,200,.12)}
 .bod-opt:disabled{cursor:not-allowed;opacity:.55}
 .bod-code{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:var(--accent-soft);color:var(--accent-dark);font-family:var(--f-display);font-size:19px;font-weight:800;flex:none}
 .bod-opt.on .bod-code{background:linear-gradient(180deg,var(--accent-top),var(--accent));color:#fff}
@@ -371,9 +371,9 @@ select.inp.inv-select{background-image:none;padding-right:34px}
 .role-seg .rt{display:inline-flex;align-items:center;gap:7px}
 .role-seg button .d{width:9px;height:9px;border-radius:50%}
 .role-seg button .d.a{background:var(--accent)}
-.role-seg button .d.b{background:#E39A1E}
+.role-seg button .d.b{background:#D9901C}
 .role-seg button.on.ra{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
-.role-seg button.on.rb{background:var(--wh-soft);box-shadow:inset 0 0 0 1.5px #E39A1E}
+.role-seg button.on.rb{background:var(--wh-soft);box-shadow:inset 0 0 0 1.5px #D9901C}
 .role-seg.full{display:grid;grid-template-columns:1fr 1fr}
 .role-seg.full button{justify-content:center}
 @media (max-width:560px){.dock{position:static;padding:11px;gap:10px}.rolebar .rb-label{display:none}.rolebar .role-seg{width:100%}.rolebar .role-seg button{flex-direction:column;gap:1px;align-items:flex-start;padding:7px 11px}.rolebar .role-seg button small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
@@ -400,7 +400,7 @@ select.inp.inv-select{background-image:none;padding-right:34px}
 .plist-head > *{min-width:0}
 .plist{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
 .prow{width:100%;appearance:none;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;display:grid;grid-template-columns:88px minmax(0,1fr) 80px 80px 128px;gap:12px;align-items:center;padding:13px 20px;transition:background .12s}
-.prow:nth-child(odd){background:#FCFDFD}
+.prow:nth-child(odd){background:#F7F5FD}
 .prow:last-child{border-bottom:0}
 .prow:hover{background:var(--accent-softer)}
 .p-code{justify-self:start}
@@ -427,7 +427,7 @@ select.inp.inv-select{background-image:none;padding-right:34px}
   .p-code{grid-area:code}.p-desc{grid-area:desc}.p-q.a{grid-area:qa}.p-q.b{grid-area:qb}.p-st{grid-area:st;justify-self:start}
 }
 @media (max-width:560px){.step-foot{flex-wrap:nowrap!important}.step-foot .lbl{display:none}.step-foot .btn.primary{flex:1;font-size:14.5px;padding:0 12px}.plist-head .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%}.plist-head .seg button{white-space:nowrap}}
-.step-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;position:sticky;bottom:0;padding:16px 0 max(16px,env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 65%,rgba(250,251,252,0));z-index:5}
+.step-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;position:sticky;bottom:0;padding:16px 0 max(16px,env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 65%,rgba(250,249,252,0));z-index:5}
 
 /* diálogo de producto */
 .chips{display:flex;flex-wrap:wrap;gap:7px}
@@ -456,14 +456,14 @@ select.inp.inv-select{background-image:none;padding-right:34px}
 .scan-wrap{position:relative;border-radius:var(--r);overflow:hidden;background:#000;aspect-ratio:4/3;max-width:100%}
 .scan-wrap video{width:100%;height:100%;object-fit:cover;display:block}
 .scan-frame{position:absolute;inset:20% 10%;border-radius:14px;box-shadow:0 0 0 999px rgba(0,0,0,.42);border:2px solid rgba(255,255,255,.9)}
-.scan-line{position:absolute;left:12%;right:12%;top:50%;height:2px;background:#5FE0D8;box-shadow:0 0 14px #5FE0D8;animation:sweep 1.8s ease-in-out infinite}
+.scan-line{position:absolute;left:12%;right:12%;top:50%;height:2px;background:#8F86FF;box-shadow:0 0 14px #8F86FF;animation:sweep 1.8s ease-in-out infinite}
 @keyframes sweep{0%,100%{transform:translateY(-56px)}50%{transform:translateY(56px)}}
 .scan-msg{text-align:center;color:var(--ink-2);font-size:13.5px}
 
 /* tablas */
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow)}
 table.tbl{width:100%;border-collapse:collapse;font-size:14px}
-.tbl th{position:sticky;top:0;background:#FCFDFD;text-align:left;font-family:var(--f-display);font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);padding:15px 18px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th{position:sticky;top:0;background:#F7F5FD;text-align:left;font-family:var(--f-display);font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);padding:15px 18px;border-bottom:1px solid var(--line);white-space:nowrap}
 .tbl td{padding:10px 18px;border-bottom:1px solid var(--line);vertical-align:middle}
 .tbl tbody tr:nth-child(even) td{background:#FAFBFC}
 .tbl tr:last-child td{border-bottom:0}
@@ -599,9 +599,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 @media (max-width:860px){.set-card .panel-b{grid-template-columns:1fr;gap:14px}.set-card .vline{display:none}.set-card .art{width:150px}}
 
 /* ingreso */
-.login{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:24px;background:#FBFDFD;position:relative;overflow:hidden;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
-.login::before{content:"";position:absolute;width:560px;height:180px;right:24%;top:-70px;border-radius:120px;background:#E6F5F3;transform:rotate(-38deg);opacity:.85}
-.login::after{content:"";position:absolute;width:360px;height:360px;left:-140px;bottom:-170px;border-radius:50%;background:#E8F6F4}
+.login{min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:24px;background:#FBFAFD;position:relative;overflow:hidden;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+.login::before{content:"";position:absolute;width:560px;height:180px;right:24%;top:-70px;border-radius:120px;background:#EEEBFF;transform:rotate(-38deg);opacity:.85}
+.login::after{content:"";position:absolute;width:360px;height:360px;left:-140px;bottom:-170px;border-radius:50%;background:#F1EEFF}
 .login > *{position:relative;z-index:1}
 .login-art{padding:46px 40px 34px max(72px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:22px;min-width:0}
 .la-brand{display:flex;gap:13px;align-items:center;font-family:var(--f-display);font-weight:800;font-size:21px;letter-spacing:-.02em}
@@ -657,6 +657,268 @@ details.more summary{cursor:pointer;color:var(--ink-2);font-weight:600;padding:4
 details.more[open] summary{margin-bottom:8px}
 .code-list{font-family:var(--f-mono);font-size:12px;color:var(--ink-2);line-height:1.8}
 .banner{padding:12px 15px;border-radius:12px;font-size:13.5px;background:var(--skip-soft);color:var(--skip)}
+
+/* ======================================================================
+   KIT ÍNDIGO — ajustes de componentes según 01_referencias/indigo
+   ====================================================================== */
+h1{font-weight:800;letter-spacing:-.035em}
+.eyebrow{font-family:var(--f-mono);font-size:12px;font-weight:700;letter-spacing:.13em;color:var(--accent)}
+.btn{font-weight:600;box-shadow:none;border-color:var(--line-2)}
+.btn:hover{background:#F3F2FA;border-color:#C9C3E6}
+.btn.primary{background:var(--accent);border-color:var(--accent);box-shadow:var(--shadow-btn)}
+.btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2)}
+.btn.soft{background:var(--accent-soft);border-color:transparent;color:var(--accent);box-shadow:none}
+.btn.soft:hover{background:#E3DEFF;border-color:transparent}
+.btn.danger-o{background:var(--skip-soft);border-color:#F7CBD0;color:var(--skip)}
+.btn.xl{height:52px;padding:0 24px;font-size:16px}
+.pill{font-family:var(--f-body);font-weight:600}
+.pill.free{background:var(--free-soft);color:var(--free)}
+.pill.free::before{background:var(--free-dot)}
+.pill.done,.pill.ok{background:var(--done-soft);color:var(--done)}
+.pill.done::before,.pill.ok::before{background:var(--done-dot)}
+.pill.live::before{background:var(--live-dot)}
+.pill.skip::before{background:var(--skip-dot)}
+.tag{font-family:var(--f-body);font-weight:700;border-radius:7px;padding:4px 12px}
+.tag.a{background:var(--accent-soft);color:var(--accent)}
+.tag.b{background:var(--wh-soft);color:var(--wh)}
+.tag.sel{background:#E3F1FF;color:#1B5FC1}
+.switch input{background:#C9C9D5}
+.switch input:checked{background:var(--accent)}
+.inp{border-color:var(--line-2)}
+.inp:hover{border-color:#BDB6DF}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(64,54,200,.12)}
+:focus-visible{outline-color:#8179EC}
+
+/* barra superior y avatares */
+.top{box-shadow:none}
+.av{background:var(--accent-soft);color:var(--accent);font-weight:800}
+.av.solid{background:var(--accent-soft);color:var(--accent)}
+.av.aud{background:#FDEDC7;color:#8A5A05}
+.conn{border:0;background:var(--wh-soft);color:var(--wh);font-weight:600}
+.conn i,.conn.local i{background:#D9901C;box-shadow:none}
+.conn.ok{background:var(--done-soft);color:var(--done)}
+.conn.ok i{background:var(--done-dot)}
+.conn.off{background:var(--skip-soft);color:var(--skip)}
+.me{border-left-color:var(--line)}
+.me-t small{color:var(--ink-2)}
+
+/* estructura del panel: marca en la barra lateral, barra superior sobre el contenido */
+.shell{grid-template-columns:var(--side-w) minmax(0,1fr);min-height:100dvh}
+.main-col{min-width:0;display:flex;flex-direction:column}
+.shell .side{top:0;height:100dvh;padding-top:0;overflow:hidden}
+.side{background:var(--surface-2)}
+.side::before{content:"";position:absolute;left:0;right:0;bottom:110px;height:150px;pointer-events:none;z-index:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 262 150' preserveAspectRatio='none'%3E%3Cpath d='M0 110C60 104 92 40 160 22c40-11 72-6 102 2v126H0z' fill='%23EEEBFF' opacity='.7'/%3E%3Cpath d='M0 132c70-6 118-58 186-64 30-3 56 2 76 8v74H0z' fill='%23E6E1FF' opacity='.65'/%3E%3C/svg%3E") no-repeat bottom/100% 100%}
+.side > *{position:relative;z-index:1}
+.side-brand{display:flex;align-items:center;gap:12px;height:var(--bar-h);padding:0 4px 0 8px;margin:0 -2px 22px;border-bottom:1px solid var(--line)}
+.side-brand b{display:block;font-weight:800;font-size:17px;letter-spacing:-.02em;line-height:1.2}
+.side-brand small{display:block;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.side-brand .logo{width:42px;height:42px}
+.side .side-title{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;color:#3A3D63}
+.tabs button{font-family:var(--f-body);font-size:16px;font-weight:500;color:#41445F;padding:12px 16px}
+.tabs button svg{color:#555A7A}
+.tabs button:hover{background:var(--accent-soft);color:var(--accent)}
+.tabs button.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.tabs button.on svg{color:var(--accent)}
+.side-foot{border-top-color:var(--line-2);color:#41445F}
+.side-foot svg{color:var(--accent)}
+.shell .top .brand{display:none}
+.shell .top-in{justify-content:flex-end}
+@media (max-width:1023px){
+  .shell{display:flex;flex-direction:column}
+  .main-col{display:contents}
+  .shell .top{order:1}
+  .shell .side{order:2;height:auto;top:calc(env(safe-area-inset-top,0px) + var(--bar-h));overflow:visible}
+  .shell .page{order:3}
+  .side::before,.side-brand{display:none}
+  .shell .top .brand{display:flex}
+  .shell .top-in{justify-content:space-between}
+}
+
+/* encabezados */
+.inv-wrap::after{border:0;width:9px;height:9px;margin-top:-7px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg);right:10px}
+.ph p.desc{color:var(--ink-2)}
+.live-dot{background:var(--done-soft);border-color:transparent;color:var(--ink);font-weight:500}
+.live-dot i{background:var(--done-dot)}
+
+/* indicadores */
+.kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media (max-width:1250px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.kpis{grid-template-columns:1fr}}
+.kpi{padding:18px 14px;column-gap:14px;min-height:112px}
+.kpi .ki{background:transparent;width:36px;height:36px;color:var(--accent);align-self:start;margin-top:0}
+.kpi .ki svg{width:30px;height:30px;stroke-width:1.5}
+.kpi .k-l{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#3A3D63}
+.kpi .k-v{font-size:28px;font-weight:800;letter-spacing:-.04em}
+.kpi .k-v small{font-size:17px;color:var(--ink-2);font-weight:500}
+.kpi .k-s{font-size:13px}
+.kpi.ring > svg{width:66px;height:66px}
+.kpi.ring .rt{stroke:#E8E5FA;stroke-width:9}
+.kpi.ring .rv{stroke:var(--accent);stroke-width:9}
+.kpi.ring text{font-size:15.5px;fill:var(--ink)}
+
+/* paneles */
+.panel-h{background:var(--surface)}
+.panel-h h3 svg{color:var(--accent)}
+.panel-h > span{color:var(--accent);font-weight:500}
+.sec-h h3 svg{color:var(--accent)}
+.empty .art{width:auto;max-width:250px;max-height:110px;object-fit:contain}
+.empty.big .art{max-width:380px;max-height:150px}
+.empty b{font-family:var(--f-body);font-weight:700}
+.empty.big b{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.live-cols .empty .art[src*="actividad"]{max-height:64px}
+
+/* filtros de lotes */
+.stats{border-radius:12px;max-width:none}
+.stat{padding:11px 20px 10px;border-bottom:3px solid transparent}
+.stat .sv{font-family:var(--f-body);font-weight:800}
+.stat .sl{color:var(--ink)}
+.stat.on{background:var(--accent-soft)}
+.stat.on::after{background:var(--accent)}
+.seg{background:#F3F1FA;border-color:var(--line);box-shadow:none}
+.seg button{font-family:var(--f-body)}
+.seg button.on{background:var(--accent);color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(64,54,200,.2)}
+.seg button:not(.on):hover{background:#E7E3FA;color:var(--ink)}
+.seg.fill{background:#F3F1FA;border:1px solid var(--line)}
+.seg.fill button.on{background:var(--accent)}
+.seg.vseg button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow-md)}
+.role-seg button.on.ra{background:var(--accent-soft);color:var(--ink)}
+.role-seg button.on.rb{background:var(--wh-soft);color:var(--ink)}
+#pfilter button.on,#rep-mode button.on{background:var(--accent);color:#fff}
+#rep-mode{padding:4px}
+#rep-mode button{padding:10px 22px;font-size:15px}
+
+/* mapa de lotes */
+.lot-map{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:9px;padding:16px}
+.tile{background:#FCFBFE;border-color:var(--line);padding:6px 3px 7px;gap:4px}
+.tile:hover{border-color:var(--accent);background:var(--accent-soft)}
+.tile b{font-family:var(--f-body);font-weight:800;font-size:15px}
+.tile i{font-family:var(--f-body);border-radius:5px;padding:1px 5px}
+.tile i.free{--slot-bg:#ECEAF6;--slot-ink:#555A7A}
+.tile i.live{--slot-bg:var(--live-soft);--slot-ink:var(--live)}
+.tile i.done{--slot-bg:var(--done-soft);--slot-ink:var(--done)}
+.tile i.skip{--slot-bg:var(--skip-soft);--slot-ink:var(--skip)}
+
+/* tarjetas de lote */
+.lc-num small{font-family:var(--f-mono);color:var(--accent)}
+.lc-num b{font-family:var(--f-body);font-weight:800}
+.lc-code svg{color:#2B2C55}
+.lc-sec svg{color:var(--accent)}
+.lc-slot .sb,.lc-slot .ss{font-family:var(--f-body)}
+.lc-slot.free{--slot-ink:var(--free)}
+
+/* tablas */
+.tbl-wrap{border-radius:var(--r)}
+.tbl th{background:#F4F2FC;color:#3A3D63;font-family:var(--f-body);font-size:11.5px;letter-spacing:.06em;padding:13px 18px}
+.tbl.mh th,.tbl.utbl th,.tbl.ctbl th{font-family:var(--f-mono);font-weight:700;letter-spacing:.08em}
+.tbl tbody tr:nth-child(even) td{background:transparent}
+.tbl tbody tr:hover td{background:#FAF9FE}
+.tbl td{padding:11px 18px}
+.tbl b.lnum{font-weight:800;font-size:15px}
+.tbl b.t{font-family:var(--f-body);font-weight:800}
+.tbl .desc.up{font-family:var(--f-body);font-weight:700;font-size:13.5px}
+.tbl.utbl td{padding:15px 22px;font-size:15px}
+.tbl.utbl th{padding:16px 22px}
+.utbl .who{display:flex;gap:14px;align-items:center;font-weight:700;font-size:16px}
+.utbl .edit{display:inline-flex;gap:9px;align-items:center;color:var(--accent);font-weight:500}
+.utbl .edit svg{width:19px;height:19px}
+.infobox{background:var(--accent-soft);border-color:#E3DFFF;color:#403A7A}
+.infobox b{color:var(--ink)}
+.infobox svg{color:var(--accent)}
+.p-code b{font-weight:800;font-size:13.5px}
+.code{background:var(--accent-soft);color:var(--accent)}
+
+/* inventarios */
+.inv-card{grid-template-columns:auto auto minmax(0,1fr) auto;gap:22px;padding:22px 24px}
+.inv-ic{width:124px;height:124px;border-radius:14px;background:var(--accent-softer);overflow:hidden}
+.inv-ic img{width:100%;height:100%;object-fit:contain}
+.inv-card h3{font-size:22px}
+.inv-card .meta{font-size:14px;margin:12px 0 0}
+.inv-card .meta span{padding:0 14px}
+.inv-card .meta svg{width:18px;height:18px;color:var(--accent)}
+.inv-card .btn-row{flex-wrap:nowrap}
+.inv-card .btn-row .btn{height:40px;padding:0 14px;font-size:14px;border-color:#C9C3E6}
+.inv-card .btn-row .btn.icon{width:44px}
+.inv-card .btn-row .btn svg{color:var(--accent)}
+.inv-card .btn-row .btn.danger-o svg{color:var(--skip)}
+@media (max-width:1250px){.inv-card{grid-template-columns:auto auto minmax(0,1fr)}.inv-card .btn-row{grid-column:1/-1;flex-wrap:wrap}}
+@media (max-width:760px){.inv-ic{width:84px;height:84px}}
+
+/* ajustes */
+.set-card .panel-b{grid-template-columns:300px 1px minmax(0,1fr);gap:30px;padding:18px 26px}
+.set-card .art{width:100%;max-width:270px;max-height:180px;object-fit:contain}
+.set-card .stat-line{font-family:var(--f-body);font-weight:700;font-size:17px}
+.set-card .body p{font-size:14.5px}
+.set-card textarea{background:#F9F8FD}
+@media (max-width:860px){.set-card .panel-b{grid-template-columns:1fr}.set-card .art{max-width:200px}}
+
+/* ingreso */
+.login{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:#FBF9FC}
+.login::before{content:"";position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;height:170px;border-radius:0;transform:none;opacity:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 170' preserveAspectRatio='none'%3E%3Cpath d='M0 120C200 70 330 40 520 80s330 90 560 50 360-60 520-30v70H0z' fill='%23EFECFF'/%3E%3Cpath d='M0 150c240-40 420-20 640 0s480 10 700-20c110-15 200-10 260 0v40H0z' fill='%23E7E3FF'/%3E%3C/svg%3E") no-repeat bottom/100% 100%}
+.login::after{display:none}
+.login-art{padding:44px 20px 40px max(84px,env(safe-area-inset-left,0px));gap:0}
+.la-brand{font-size:23px;gap:16px}
+.la-brand .logo{width:48px;height:48px}
+.la-head{margin-top:56px}
+.la-head h2{font-family:var(--f-body);font-size:clamp(38px,3.9vw,60px);color:var(--ink);letter-spacing:-.045em;line-height:1.05}
+.la-head p{font-size:18.5px;color:#55597A;margin-top:22px}
+.la-body{display:grid;grid-template-columns:minmax(220px,auto) minmax(0,1fr);align-items:end;margin-top:26px;gap:0}
+.la-facts{display:grid;grid-template-columns:1fr;gap:18px;align-self:start;margin-top:22px}
+.la-facts span{border:0!important;padding:0!important;font-size:18px;max-width:270px;gap:20px}
+.la-facts i{width:52px;height:52px;border-radius:12px;background:var(--accent-soft);border:0;box-shadow:none;color:var(--accent)}
+.la-facts i svg{width:26px;height:26px}
+.la-scene{width:100%;max-width:540px;height:auto;max-height:min(46vh,470px);object-fit:contain;margin:-60px 0 0 -40px;justify-self:start}
+.login-main{padding-right:max(64px,env(safe-area-inset-right,0px))}
+.login-card{max-width:590px}
+.login-box{padding:30px 40px 30px;border-radius:20px;box-shadow:0 10px 40px rgba(39,33,84,.06)}
+.login-brand{display:flex;align-items:center;gap:20px;margin-bottom:6px}
+.login-brand .cubes{width:74px;height:66px;flex:none}
+.login-brand h1{font-size:33px;margin:0;letter-spacing:-.03em}
+.login-brand p{font-size:17px;color:#55597A}
+.login .inp-ic svg{display:none}
+.login .inp-ic .inp{padding-left:14px}
+.login .inp{height:54px;border-color:var(--line-2)}
+.login .field-label{font-family:var(--f-body);font-size:17px}
+.login-box .btn.primary{height:60px;font-size:20px;font-weight:700;border-radius:12px}
+.login-box .foot .conn{padding:9px 18px;font-size:17px;font-weight:500}
+.login-box .foot .hint{font-size:16px;color:#55597A}
+.demo-box{background:#FFFAF1;border:1px solid #F2DFC2;border-radius:18px;padding:22px 30px;font-size:19px;gap:12px}
+.demo-box .dh{color:var(--wh);font-family:var(--f-body);font-weight:700;font-size:20px;margin:0}
+.demo-box .dh svg,.demo-box hr{display:none}
+.demo-box .dr{padding-left:0;gap:10px}
+.demo-box .dr > span:first-child{min-width:0}
+.demo-box code{font-family:var(--f-body);background:var(--accent-soft);color:#2B2C55;font-weight:700;font-size:17px;padding:4px 14px;border-radius:999px}
+.demo-box code.k{color:#2B2C55}
+@media (max-width:1100px){.login{grid-template-columns:1fr}.login-main{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}}
+@media (max-width:560px){.login-box{padding:22px 18px}.login-brand{gap:12px}.login-brand .cubes{width:52px;height:46px}.login-brand h1{font-size:25px}.login-brand p{font-size:14px}.demo-box{padding:16px;font-size:15px}.demo-box code{font-size:14px}.login-box .btn.primary{height:52px;font-size:17px}.login .field-label{font-size:15px}.login-box .foot .conn,.login-box .foot .hint{font-size:14px}}
+
+/* lote en curso */
+.ticket{background:var(--surface)}
+.t-bod{background:var(--accent);box-shadow:var(--shadow-btn)}
+.t-people svg{color:var(--accent)}
+.stepper li.cur button{background:var(--accent-soft);border-color:var(--accent-line)}
+.stepper li.cur .sl i{background:var(--accent);border-color:var(--accent)}
+.bod-opt.on .bod-code{background:var(--accent)}
+.drop{background:var(--accent-softer);border-color:var(--accent-line)}
+.lotprev span{background:var(--accent-soft);color:var(--accent)}
+
+/* avisos */
+.toast{background:#201D44;color:#fff;border-color:#201D44;box-shadow:0 8px 24px rgba(23,20,44,.25)}
+.toast.err{border-color:#201D44}
+.toast button{background:rgba(255,255,255,.14);color:#fff}
+.main-col > .page{max-width:none;width:100%;padding-block:30px 72px;padding-left:clamp(20px,3vw,46px);padding-right:max(clamp(20px,3vw,46px),env(safe-area-inset-right,0px))}
+:root{--side-w:292px}
+.side-brand small{max-width:210px}
+.inv-select{field-sizing:content;min-width:0}
+.kpi .k-s{white-space:normal}
+.inv-card .ttl{flex-wrap:wrap;row-gap:6px}
+@media (max-width:1023px){.main-col > .page{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 64px}}
+.inv-wrap{position:relative;display:inline-flex;align-items:center;max-width:100%;padding-right:34px;border-radius:10px}
+.inv-title{font-family:var(--f-body);font-size:clamp(26px,3vw,36px);font-weight:800;letter-spacing:-.035em;line-height:1.15;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.inv-wrap .inv-select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
+.inv-wrap:focus-within{outline:3px solid #8179EC;outline-offset:4px}
+.inv-wrap::after{right:8px}
+.inv-wrap{align-self:flex-start;justify-self:start;width:max-content;max-width:100%}
 </style>
 </head>
 <body>
@@ -734,7 +996,7 @@ function loadScript(src){
 function clean(o){ const { id, ...r } = o || {}; return JSON.parse(JSON.stringify(r)); }
 function initials(n){ return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase(); }
 function hue(s){ let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
-const avatar = (u, size=34, solid=false) => { const h = u?.rol === 'admin' ? 211 : u?.rol === 'auditor' ? 64 : hue(u?.id || u?.nombre); return `<span class="av ${solid ? 'solid' : ''}" style="width:${size}px;height:${size}px;--av-bg:hsl(${h} 72% 91%);--av-ink:hsl(${h} 60% ${h === 64 ? 28 : 38}%);--av-solid:hsl(${h} 62% 50%)">${esc(initials(u?.nombre))}</span>`; };
+const avatar = (u, size=34) => `<span class="av ${u?.rol === 'auditor' ? 'aud' : ''}" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.36)}px">${esc(initials(u?.nombre))}</span>`;
 let _ac;
 function beep(){
   try { _ac ||= new (window.AudioContext || window.webkitAudioContext)(); const o = _ac.createOscillator(), g = _ac.createGain(); o.type = 'sine'; o.frequency.value = 1400;
@@ -785,10 +1047,13 @@ const IC = (() => {
     play: s('<path d="M8 5.5v13l10.5-6.5z"/>'),
     zap: s('<path d="M13 2.5L4.5 13.5H12l-1 8 8.5-11H12z"/>'),
     map: s('<path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'),
-    table: s('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>')
+    table: s('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>'),
+    clipboard: s('<rect x="5" y="4.5" width="14" height="17" rx="2"/><path d="M9 4.5v-1a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9.5 4.5h5"/>'),
+    cubes: s('<path d="M12 2.6l4.3 2.5v4.9L12 12.5 7.7 10V5.1z"/><path d="M7.7 10l4.3 2.5v4.9L7.7 19.9 3.4 17.4v-4.9z"/><path d="M16.3 10l4.3 2.5v4.9l-4.3 2.5-4.3-2.5v-4.9z"/>'),
+    scale: s('<path d="M12 3.5v17M6 20.5h12M4 7h16M7 7l-3.5 7h7zM17 7l-3.5 7h7z"/>')
   };
 })();
-const LOGO = `<svg class="logo" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#13968F"/><path d="M0 10a10 10 0 0 1 10-10h20a10 10 0 0 1 10 10v8H0z" fill="#2BBBB1" opacity=".45"/><rect x="9" y="9" width="9.6" height="9.6" rx="2.2" fill="#fff"/><rect x="21.4" y="9" width="9.6" height="9.6" rx="2.2" fill="#fff" opacity=".72"/><rect x="9" y="21.4" width="9.6" height="9.6" rx="2.2" fill="#fff" opacity=".72"/><path d="M22.6 26.3l3 3 5.4-6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const LOGO = `<svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="22" fill="#4036C8"/><g stroke="#4036C8" stroke-width="3" stroke-linejoin="round"><path d="M48 16 76 32 48 48 20 32Z" fill="#fff"/><path d="M20 32 48 48 48 79 20 62Z" fill="#F1EFFF"/><path d="M76 32 48 48 48 79 76 62Z" fill="#DCD7FF"/></g></svg>`;
 
 function barcodeSVG(seed){
   let x = 0; for (const ch of String(seed)) x = (Math.imul(x, 131) + ch.charCodeAt(0)) >>> 0;
@@ -796,17 +1061,13 @@ function barcodeSVG(seed){
   for (let i = 0; i < 40 && pos < 104; i++) { x = (Math.imul(x, 1103515245) + 12345) >>> 0; const w = 1 + ((x >>> 16) % 3); if (i % 2 === 0) out += `<rect x="${pos}" y="0" width="${w}" height="26"/>`; pos += w + 1 + ((x >>> 21) % 2); }
   return `<svg viewBox="0 0 ${pos} 26" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">${out}</svg>`;
 }
-const ART = (() => {
-  const T = '#14968F', B = '#E3F4F2';
-  const g = (inner, vb, blob, sw = 3) => `<svg class="art" viewBox="${vb}" fill="none" aria-hidden="true">${blob}<g stroke="${T}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${inner}</g></svg>`;
-  return {
-    rack: g(`<path d="M48 36v80M152 36v80M48 36h104M48 66h104M48 96h104"/><path d="M40 116h16M144 116h16"/><rect x="60" y="44" width="26" height="22" rx="2" fill="#fff"/><path d="M69 44v8h8v-8"/><rect x="66" y="74" width="28" height="22" rx="2" fill="#fff"/><path d="M76 74v8h8v-8"/><rect x="104" y="74" width="28" height="22" rx="2" fill="#fff"/><path d="M114 74v8h8v-8"/>`, '0 0 200 150', `<ellipse cx="100" cy="80" rx="86" ry="62" fill="${B}"/>`),
-    devices: g(`<path d="M66 62h52a13 13 0 0 0 1-26 21 21 0 0 0-40-6 15 15 0 0 0-13 32z" fill="#fff"/><rect x="40" y="80" width="64" height="40" rx="4" fill="#fff"/><path d="M30 126h84"/><circle cx="72" cy="100" r="8"/><rect x="124" y="78" width="32" height="52" rx="6" fill="#fff"/><circle cx="140" cy="100" r="6.5"/>`, '0 0 200 150', `<ellipse cx="96" cy="88" rx="84" ry="58" fill="${B}"/>`),
-    pallet: g(`<path d="M66 42l24-13 24 13v28l-24 13-24-13z" fill="#fff"/><path d="M66 42l24 13 24-13M90 55v28"/><path d="M114 60l15-8 15 8v17l-15 8-15-8z" fill="#fff"/><path d="M114 60l15 8 15-8M129 68v17"/><path d="M50 92h104M50 100h104M56 92v8M102 92v8M148 92v8"/>`, '0 0 200 120', `<ellipse cx="100" cy="64" rx="66" ry="50" fill="${B}"/>`, 2.6),
-    clip: g(`<rect x="70" y="26" width="60" height="80" rx="8" fill="#fff"/><path d="M89 26v-5a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v5z" fill="#fff"/><path d="M84 48h32M84 64h32M84 80h22"/>`, '0 0 200 120', '', 2.6),
-    clipBig: g(`<rect x="76" y="34" width="64" height="88" rx="9" fill="#fff"/><path d="M96 34v-6a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v6z" fill="#fff"/><rect x="88" y="54" width="11" height="11" rx="2"/><path d="M106 59.5h22"/><rect x="88" y="74" width="11" height="11" rx="2"/><path d="M106 79.5h22"/><rect x="88" y="94" width="11" height="11" rx="2"/><path d="M106 99.5h22"/><path d="M148 22l5-9M156 32l10-4M146 12l1-7"/>`, '0 0 220 150', `<path d="M40 128c-20 0-28-26-8-36-6-24 22-38 38-24 8-22 40-26 54-8 18-10 44 2 44 24 22 4 22 42-2 44z" fill="${B}"/>`)
-  };
-})();
+const ILU = (n, cls = 'art') => `<img class="${cls}" src="assets/ilustraciones/ilustracion_${n}.png" alt="" decoding="async">`;
+const ART = { rack: ILU('ubicaciones'), devices: ILU('sincronizacion'), backup: ILU('respaldo'), pallet: ILU('trabajando'), clip: ILU('actividad'), clipBig: ILU('sin_conteos'), inv: ILU('inventario') };
+function cubesSVG(){
+  const c = (x, y, r) => { const h = 0.866 * r; const P = (a, b) => `${(x + a).toFixed(1)},${(y + b).toFixed(1)}`;
+    return `<path d="M${P(0,-r)}L${P(h,-r/2)}L${P(0,0)}L${P(-h,-r/2)}Z" fill="#F3F1FF"/><path d="M${P(-h,-r/2)}L${P(0,0)}L${P(0,r)}L${P(-h,r/2)}Z" fill="#E4E0FF"/><path d="M${P(0,0)}L${P(h,-r/2)}L${P(h,r/2)}L${P(0,r)}Z" fill="#CBC4FF"/>`; };
+  return `<svg class="cubes" viewBox="0 0 72 64" stroke="#4036C8" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">${c(36, 16, 13)}${c(24.7, 35.5, 13)}${c(47.3, 35.5, 13)}</svg>`;
+}
 const EMPTY_ART = ART.pallet;
 function warehouseSVG(){
   const s = 15, ox = 238, oy = 228;
@@ -1248,12 +1509,12 @@ function searchItems(q, codes){
 function paintConn(){ const el = $('#conn'); if (el) el.outerHTML = connBadge(); }
 function connBadge(alt){
   if (S.be?.kind === 'firebase') return S.online ? `<span class="conn" id="conn" title="Sincronizado en tiempo real"><i></i><span>En línea</span></span>` : `<span class="conn off" id="conn" title="Los conteos se guardan y se enviarán al volver la conexión"><i></i><span>Sin conexión</span></span>`;
-  return `<span class="conn ${alt ? 'ok' : 'local'}" ${alt ? '' : 'id="conn"'} title="Datos guardados solo en este navegador"><i></i><span>Modo local</span></span>`;
+  return `<span class="conn local" ${alt ? '' : 'id="conn"'} title="Datos guardados solo en este navegador"><i></i><span>Modo local</span></span>`;
 }
 function topbar(){
   const u = S.user;
   const w = S.view === 'work';
-  const switchBtn = isAdmin() ? (S.view === 'admin' ? `<button class="btn primary" data-act="goCount">${IC.count}<span>Contar</span></button>` : `<button class="btn primary" data-act="goAdmin">${IC.pulse}<span>Panel</span></button>`) : '';
+  const switchBtn = isAdmin() ? (S.view === 'admin' ? `<button class="btn primary" data-act="goCount">${IC.scan}<span>Contar</span></button>` : `<button class="btn primary" data-act="goAdmin">${IC.pulse}<span>Panel</span></button>`) : '';
   return `<header class="top"><div class="top-in">
     <div class="brand">${w ? `<button class="icon-btn" data-act="toHome" aria-label="Volver a lotes">${IC.back}</button>` : LOGO}<div><b>Toma de Inventario</b><small>${esc(S.inv?.nombre || (isAdmin() ? 'Panel de encargados' : 'Conteo por lotes'))}</small></div></div>
     <div class="top-r">${connBadge()}${w ? '' : switchBtn}<div class="me">${avatar(u, 38, true)}<div class="me-t"><b>${esc(u?.nombre)}</b><small>${isAdmin() ? 'Encargado' : esc(u?.area || 'Auditor')}</small></div></div><button class="icon-btn" data-act="logout" title="Cerrar sesión" aria-label="Cerrar sesión">${IC.logout}</button></div>
@@ -1280,7 +1541,7 @@ function legendHTML(){
   const views = [...(S.view === 'admin' && S.tab === 'lots' ? [['table', 'Tabla', IC.table]] : []), ['cards', 'Tarjetas', IC.grid], ['map', 'Mapa', IC.map]];
   return `<div class="stats" role="group" aria-label="Filtrar por estado">${items.map(([k, l, n, c]) => `<button class="stat ${f === k ? 'on' : ''}" data-act="lotfilter" data-f="${k}" aria-pressed="${f === k}"><span class="sv">${n}</span><span class="sl"><span class="sq" style="background:${c}"></span>${l}</span></button>`).join('')}</div>
     <div class="legend-r"><div class="seg fill" role="group" aria-label="Bodega">${['todas', ...BODEGAS].map(b => `<button class="${S.lotBod === b ? 'on' : ''}" data-act="lotbod" data-b="${b}">${b === 'todas' ? 'E1 + E2' : b}</button>`).join('')}</div><span class="vsep"></span>
-    ${views.map(([k, l, ic]) => `<button class="vbtn ${v === k ? 'on' : ''}" data-act="lotview" data-v="${k}" aria-pressed="${v === k}">${ic}${l}</button>`).join('')}</div>`;
+    <div class="seg vseg" role="group" aria-label="Vista de lotes">${views.map(([k, l]) => `<button class="${v === k ? 'on' : ''}" data-act="lotview" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div></div>`;
 }
 function lotCardHTML(lot){
   const ts = BODEGAS.map(b => [b, toma(lot, b)]);
@@ -1424,8 +1685,7 @@ function loginShell(inner){
   return `<main class="login"><aside class="login-art" aria-hidden="true">
       <div class="la-brand">${LOGO}<span>Toma de Inventario</span></div>
       <div class="la-head"><h2>Cada lote<br>contado dos veces,<br>a la vista de todos.</h2><p>Auditoría y bodega registran su conteo por separado, concilian las diferencias y cierran el lote con su informe. Los encargados siguen el avance en vivo.</p></div>
-      ${warehouseSVG()}
-      <div class="la-facts"><span><i>${IC.box}</i>Bodegas E1 y E2</span><span><i>${IC.camera}</i>Lectura con cámara,<br>foto o pistola lectora</span><span><i>${IC.pulse}</i>Estado de cada lote<br>en tiempo real</span></div>
+      <div class="la-body"><div class="la-facts"><span><i>${IC.cubes}</i>Bodegas E1 y E2</span><span><i>${IC.scan}</i>Lectura con cámara, foto o pistola lectora</span><span><i>${IC.pulse}</i>Estado de cada lote en tiempo real</span></div>${ILU('login', 'la-scene')}</div>
     </aside><section class="login-main"><div class="login-card">${inner}</div></section></main>`;
 }
 VIEWS.login = {
@@ -1433,7 +1693,7 @@ VIEWS.login = {
     const demo = S.be.kind === 'local' && S.users.some(u => u.id === 'u_admin1');
     $('#app').innerHTML = loginShell(`
       <form class="login-box" id="login-f" autocomplete="off">
-        <div class="login-brand">${LOGO}<h1>Ingresa a tu cuenta</h1><p>Toma de inventario por lotes · Bodegas E1 y E2</p></div>
+        <div class="login-brand">${cubesSVG()}<div><h1>Ingresa a tu cuenta</h1><p>Toma de inventario por lotes · Bodegas E1 y E2</p></div></div>
         ${S.connErr ? `<div class="banner">${esc(S.connErr)}</div>` : ''}
         <div class="field"><label class="field-label" for="lg-u">Usuario</label><div class="inp-ic">${IC.user}<input class="inp" id="lg-u" autocapitalize="none" autocomplete="username" required></div></div>
         <div class="field"><label class="field-label" for="lg-p">PIN</label><div class="inp-ic">${IC.lock}<input class="inp pin" id="lg-p" type="password" inputmode="numeric" autocomplete="current-password" required></div></div>
@@ -1453,7 +1713,7 @@ VIEWS.setup = {
   render(){
     $('#app').innerHTML = loginShell(`
       <form class="login-box" id="su-f">
-        <div class="login-brand">${LOGO}<h1>Primer uso</h1><p>Crea el primer encargado. Después podrás crear al resto de usuarios desde el panel.</p></div>
+        <div class="login-brand">${cubesSVG()}<div><h1>Primer uso</h1><p>Crea el primer encargado. Después podrás crear al resto de usuarios desde el panel.</p></div></div>
         <div class="field"><label class="field-label" for="su-n">Nombre completo</label><div class="inp-ic">${IC.user}<input class="inp" id="su-n" required></div></div>
         <div class="field"><label class="field-label" for="su-u">Usuario</label><div class="inp-ic">${IC.user}<input class="inp" id="su-u" autocapitalize="none" required></div></div>
         <div class="field"><label class="field-label" for="su-p">PIN (4 a 8 dígitos)</label><div class="inp-ic">${IC.lock}<input class="inp pin" id="su-p" inputmode="numeric" pattern="[0-9]{4,8}" required></div></div>
@@ -1477,7 +1737,7 @@ VIEWS.home = {
       <div class="home-head">
         <div style="display:grid;gap:2px;min-width:0;flex:1 1 300px">
           <label class="eyebrow" for="inv-sel">Inventario</label>
-          ${open.length ? `<span class="inv-wrap"><select id="inv-sel" class="inp inv-select">${open.map(i => `<option value="${esc(i.id)}" ${i.id === S.invId ? 'selected' : ''}>${esc(i.nombre)}</option>`).join('')}</select></span>` : `<h1>Sin inventarios abiertos</h1>`}
+          ${open.length ? `<span class="inv-wrap"><span class="inv-title" aria-hidden="true">${esc((open.find(i => i.id === S.invId) || open[0])?.nombre || '')}</span><select id="inv-sel" class="inp inv-select" aria-label="Inventario">${open.map(i => `<option value="${esc(i.id)}" ${i.id === S.invId ? 'selected' : ''}>${esc(i.nombre)}</option>`).join('')}</select></span>` : `<h1>Sin inventarios abiertos</h1>`}
           <div class="meta-chips" id="inv-meta"></div>
         </div>
         <div class="search-box">${IC.search}<input class="inp" id="lot-q" placeholder="Buscar lote, código o producto" value="${esc(S.lotQuery)}" autocomplete="off"></div>
@@ -1486,7 +1746,7 @@ VIEWS.home = {
       <div class="legend" id="legend"></div>
       <div id="lot-grid">${open.length ? '' : `<div class="panel empty">${EMPTY_ART}<b>No hay inventarios abiertos</b><span>Un encargado debe crear o abrir un inventario para comenzar.</span></div>`}</div>
     </main>`;
-    $('#inv-sel')?.addEventListener('change', e => selectInv(e.target.value));
+    $('#inv-sel')?.addEventListener('change', invPickChange);
     $('#lot-q').addEventListener('input', e => { S.lotQuery = e.target.value; scheduleUpdate(); });
     this.update();
   },
@@ -1696,7 +1956,7 @@ STEPS[2] = {
     $('#plist').innerHTML = list.length ? `<div class="plist-h"><span>Código</span><span>Producto</span><span>Auditoría</span><span>Bodega</span><span style="text-align:right">Estado</span></div>` + list.map(cd => {
       const it = S.catalog.get(cd) || { desc:'(fuera del catálogo)', um:'' }; const r = A.get(cd); const s = stOf(cd);
       const ub = r?.ubic.size ? [...r.ubic].join(' / ') : (S.ubic.map?.[cd] || []).join(' / ');
-      return `<button class="prow" data-act="item" data-c="${esc(cd)}"><span class="p-code"><span class="code">${esc(cd)}</span></span><span class="p-desc">${esc(it.desc)}${(o => o.length ? ` <span class="tag out">también en lote ${o.map(pad).join(', ')}</span>` : '')(otherLots(cd, w.bodega, lot.id))}<small>${ub ? '⌖ ' + esc(ub) + ' · ' : ''}${esc(it.um || '')}${blind ? '' : ` · Sistema ${fmtN(saldo(it, w.bodega))}`}</small></span><span class="p-q a ${r?.a === null || !r ? 'nil' : ''}"><small>Aud.</small>${fmtN(r?.a)}</span><span class="p-q b ${r?.b === null || !r ? 'nil' : ''}"><small>Bod.</small>${fmtN(r?.b)}</span><span class="p-st"><span class="st ${s}">${ST_L[s]}</span></span></button>`;
+      return `<button class="prow" data-act="item" data-c="${esc(cd)}"><span class="p-code"><b>${esc(cd)}</b></span><span class="p-desc">${esc(it.desc)}${(o => o.length ? ` <span class="tag out">también en lote ${o.map(pad).join(', ')}</span>` : '')(otherLots(cd, w.bodega, lot.id))}<small>${ub ? '⌖ ' + esc(ub) + ' · ' : ''}${esc(it.um || '')}${blind ? '' : ` · Sistema ${fmtN(saldo(it, w.bodega))}`}</small></span><span class="p-q a ${r?.a === null || !r ? 'nil' : ''}"><small>Aud.</small>${fmtN(r?.a)}</span><span class="p-q b ${r?.b === null || !r ? 'nil' : ''}"><small>Bod.</small>${fmtN(r?.b)}</span><span class="p-st"><span class="st ${s}">${ST_L[s]}</span></span></button>`;
     }).join('') : codes.length ? `<div class="empty"><b>Nada en este filtro</b></div>` : `<div class="empty">${EMPTY_ART}<b>El lote aún no tiene productos</b><span>Escanea o busca el primer producto que encuentres. Cada producto que cuentes queda agregado a este lote.</span></div>`;
   },
   search(q, strict){
@@ -1910,17 +2170,18 @@ VIEWS.admin = {
   render(){
     if (!isAdmin()) return go('home');
     if (!TAB[S.tab]) S.tab = 'live';
-    $('#app').innerHTML = topbar() + `<div class="shell"><nav class="side tabs" aria-label="Panel de encargados"><span class="side-title">Panel de encargados</span><div class="tabs-in">${TABS.map(([k, l, ic]) => `<button class="${S.tab === k ? 'on' : ''}" data-act="tab" data-t="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic}${l}</button>`).join('')}</div>
-      <div class="side-foot"><span>${IC.db}${S.be.kind === 'firebase' ? 'Sincronizado en la nube' : 'Modo local: datos en este navegador'}</span><span>${IC.users}${S.invs.length} ${S.invs.length === 1 ? 'inventario' : 'inventarios'} · ${S.users.length} usuarios</span></div></nav><main class="page" id="tab-root"></main></div>`;
+    $('#app').innerHTML = `<div class="shell"><nav class="side tabs" aria-label="Panel de encargados"><div class="side-brand">${LOGO}<div><b>Toma de Inventario</b><small>${esc(S.inv?.nombre || 'Panel de encargados')}</small></div></div><span class="side-title">Panel de encargados</span><div class="tabs-in">${TABS.map(([k, l, ic]) => `<button class="${S.tab === k ? 'on' : ''}" data-act="tab" data-t="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${ic}${l}</button>`).join('')}</div>
+      <div class="side-foot"><span>${IC.db}${S.be.kind === 'firebase' ? 'Sincronizado en la nube' : 'Modo local: datos en este navegador'}</span><span>${IC.users}${S.invs.length} ${S.invs.length === 1 ? 'inventario' : 'inventarios'} · ${S.users.length} usuarios</span></div></nav><div class="main-col">${topbar()}<main class="page" id="tab-root"></main></div></div>`;
     TAB[S.tab].render($('#tab-root'));
   },
   update(){ TAB[S.tab]?.update?.(); }
 };
 function invPicker(){
   if (!S.invs.length) return `<div class="inv-pick"><span class="eyebrow">Inventario</span><h1>Sin inventarios</h1></div>`;
-  return `<div class="inv-pick"><label class="eyebrow" for="adm-inv">Inventario</label><span class="inv-wrap"><select id="adm-inv" class="inp inv-select">${S.invs.map(i => `<option value="${esc(i.id)}" ${i.id === S.invId ? 'selected' : ''}>${esc(i.nombre)}${i.estado === 'cerrado' ? ' (cerrado)' : ''}</option>`).join('')}</select></span></div>`;
+  return `<div class="inv-pick"><label class="eyebrow" for="adm-inv">Inventario</label><span class="inv-wrap"><span class="inv-title" aria-hidden="true">${esc((S.invs.find(i => i.id === S.invId) || S.invs[0])?.nombre || '')}</span><select id="adm-inv" class="inp inv-select" aria-label="Inventario">${S.invs.map(i => `<option value="${esc(i.id)}" ${i.id === S.invId ? 'selected' : ''}>${esc(i.nombre)}${i.estado === 'cerrado' ? ' (cerrado)' : ''}</option>`).join('')}</select></span></div>`;
 }
-function bindInvPicker(){ $('#adm-inv')?.addEventListener('change', e => selectInv(e.target.value)); }
+function invPickChange(e){ const t = e.target; if (t.previousElementSibling) t.previousElementSibling.textContent = t.options[t.selectedIndex]?.text || ''; selectInv(t.value); }
+function bindInvPicker(){ $('#adm-inv')?.addEventListener('change', invPickChange); }
 function noInvHTML(){ return `<div class="panel empty big">${ART.clipBig}<b>Aún no hay inventarios</b><span>Crea uno cargando el Excel del catálogo.</span><button class="btn primary" data-act="newInv">${IC.plus} Nuevo inventario</button></div>`; }
 
 /* ---- En vivo ---- */
@@ -1929,8 +2190,8 @@ TAB.live = {
     el.innerHTML = `<div class="ctx">${invPicker()}<span class="live-dot"><i></i>En vivo · <b id="live-clock">${fmtT(now())}</b></span></div>
       ${S.invs.length ? `<div class="kpis" id="live-kpis"></div>
       <div class="live-cols"><section class="panel"><div class="panel-h"><h3>${IC.users}Trabajando ahora</h3><span id="live-pn"></span></div><div id="live-people"></div></section>
-      <section class="panel"><div class="panel-h"><h3>${IC.zap}Actividad reciente</h3><span>Últimos registros</span></div><div class="feed" id="live-feed"></div></section></div>
-      <div class="sec-h"><h3>${IC.box}Lotes</h3></div><div class="legend" id="legend"></div><div id="lot-grid"></div>` : noInvHTML()}`;
+      <section class="panel"><div class="panel-h"><h3>${IC.pulse}Actividad reciente</h3><span>Últimos registros</span></div><div class="feed" id="live-feed"></div></section></div>
+      <div class="sec-h"><h3>${IC.layers}Lotes</h3></div><div class="legend" id="legend"></div><div id="lot-grid"></div>` : noInvHTML()}`;
     bindInvPicker(); this.update();
   },
   update(){
@@ -1945,9 +2206,9 @@ TAB.live = {
     const ring = (d, t, b) => { const p = t ? d / t : 0, C = 2 * Math.PI * 29; return `<div class="kpi ring"><svg viewBox="0 0 74 74" aria-hidden="true"><circle class="rt" cx="37" cy="37" r="29"/><circle class="rv" cx="37" cy="37" r="29" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C * (1 - p)).toFixed(2)}" transform="rotate(-90 37 37)"/><text x="37" y="42.5" text-anchor="middle">${Math.round(p * 100)}%</text></svg><span class="k-l">Avance ${b}</span><span class="k-v">${d}<small> / ${t}</small></span><span class="k-s">lotes terminados</span></div>`; };
     const kpi = (ic, l, v, sub) => `<div class="kpi"><span class="ki">${ic}</span><span class="k-l">${l}</span><span class="k-v">${v}</span><span class="k-s">${sub}</span></div>`;
     $('#live-kpis').innerHTML = ring(d1, t1, 'E1') + ring(d2, t2, 'E2')
-      + kpi(IC.play, 'En curso', live.length, nAud === 1 ? '1 auditor trabajando' : `${nAud} auditores trabajando`)
-      + kpi(IC.layers, 'Productos contados', `${new Set(S.counts.map(c => c.codigo)).size}<small> / ${S.catalogList.length}</small>`, `del catálogo · ${S.counts.length} registros`)
-      + kpi(IC.alert, 'Diferencias vs sistema', `<span class="${difs ? 'dneg' : ''}">${difs}</span>`, 'en lotes terminados');
+      + kpi(IC.clipboard, 'En curso', live.length, nAud === 1 ? '1 auditor trabajando' : `${nAud} auditores trabajando`)
+      + kpi(IC.cubes, 'Productos contados', `${new Set(S.counts.map(c => c.codigo)).size}<small> / ${S.catalogList.length}</small>`, `del catálogo · ${S.counts.length} registros`)
+      + kpi(IC.scale, 'Diferencias vs sistema', `<span class="${difs ? 'dneg' : ''}">${difs}</span>`, 'en lotes terminados');
     $('#live-pn').textContent = live.length ? `${live.length} ${live.length === 1 ? 'lote' : 'lotes'}` : '';
     $('#live-people').innerHTML = live.length ? live.map(([l, b]) => {
       const t = toma(l, b); const n = aggCounts(l.id, b).size;
@@ -1977,7 +2238,7 @@ TAB.lots = {
     if (lotView() !== 'table') { $('#lots-tbl').innerHTML = gridHTML(); return; }
     const lots = S.lots.filter(lotMatches).slice(0, 800);
     const cell = (l, b) => { const t = toma(l, b); return `<span class="pill ${EST[t.estado].c}">${EST[t.estado].l}</span>${t.auditorNombre && t.estado !== 'libre' ? `<small>${esc(t.auditorNombre)} · ${esc(t.contraparte || '')} · ${fmtT(t.inicio)}${t.termino ? '–' + fmtT(t.termino) : ''}</small>` : ''}`; };
-    $('#lots-tbl').innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Lote</th><th>Sección</th><th class="n">Productos contados</th><th>E1</th><th>E2</th></tr></thead><tbody>${lots.map(l => `<tr class="click" data-act="lot" data-lot="${esc(l.id)}"><td><span class="code">${pad(l.numero)}</span></td><td class="desc">${l.nombre ? `<b>${esc(l.nombre)}</b><small>${esc(lotSection(l))}</small>` : esc(lotSection(l))}</td><td class="n">${lotCodes(l).length}</td><td>${cell(l, 'E1')}</td><td>${cell(l, 'E2')}</td></tr>`).join('') || `<tr class="empty-row"><td colspan="5"><div class="empty">${ART.pallet}<b>Ningún lote coincide</b><span>Cambia el filtro o la búsqueda.</span></div></td></tr>`}</tbody></table></div>`;
+    $('#lots-tbl').innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Lote</th><th>Sección</th><th class="n">Productos contados</th><th>E1</th><th>E2</th></tr></thead><tbody>${lots.map(l => `<tr class="click" data-act="lot" data-lot="${esc(l.id)}"><td><b class="lnum">${pad(l.numero)}</b></td><td class="desc">${l.nombre ? `<b>${esc(l.nombre)}</b><small>${esc(lotSection(l))}</small>` : esc(lotSection(l))}</td><td class="n">${lotCodes(l).length}</td><td>${cell(l, 'E1')}</td><td>${cell(l, 'E2')}</td></tr>`).join('') || `<tr class="empty-row"><td colspan="5"><div class="empty">${ART.pallet}<b>Ningún lote coincide</b><span>Cambia el filtro o la búsqueda.</span></div></td></tr>`}</tbody></table></div>`;
   }
 };
 
@@ -2041,7 +2302,7 @@ function openReport(lotId, b){
 /* ---- Informes ---- */
 TAB.reports = {
   render(el){
-    el.innerHTML = `<div class="ctx">${invPicker()}<button class="btn soft xl" data-act="exportAll">${IC.download} Exportar Excel completo</button></div>
+    el.innerHTML = `<div class="ctx">${invPicker()}<button class="btn primary xl" data-act="exportAll">${IC.download} Exportar Excel completo</button></div>
       ${S.invs.length ? `<div class="toolbar"><div class="seg" id="rep-mode"><button class="${S.repMode === 'lote' ? 'on' : ''}" data-act="repMode" data-m="lote">Por lote</button><button class="${S.repMode === 'cons' ? 'on' : ''}" data-act="repMode" data-m="cons">Consolidado</button></div>${S.repMode === 'lote' ? '<span class="grow"></span>' : ''}
         <div class="search-box">${IC.search}<input class="inp" id="rep-q" placeholder="Buscar código o descripción" value="${esc(S.repQuery)}"></div>
         <label class="switch"><input type="checkbox" id="rep-diff" ${S.repOnlyDiff ? 'checked' : ''}>Solo diferencias</label>${S.repMode === 'cons' ? `<label class="switch"><input type="checkbox" id="rep-unc" ${S.repUncounted ? 'checked' : ''}>Solo sin contar</label>` : ''}</div><div id="rep-dyn" style="display:grid;gap:18px"></div>` : noInvHTML()}`;
@@ -2059,7 +2320,7 @@ TAB.reports = {
       const tomas = S.lots.flatMap(l => BODEGAS.map(b => [l, b, toma(l, b)])).filter(([l, b, t]) => t.estado === 'terminado' || t.estado === 'en_curso' || S.counts.some(c => c.lotId === l.id && c.bodega === b));
       const list = tomas.filter(([l]) => !q || norm(l.nombre).includes(q) || lotCodes(l).some(c => c.includes(q) || (S.catalog.get(c)?.n || '').includes(q)));
       const rows = list.map(([l, b, t]) => { const d = reportData(l, b); const nd = d.rows.filter(r => r.dif).length; return { l, b, t, d, nd }; }).filter(x => !S.repOnlyDiff || x.nd);
-      el.innerHTML = `<div class="tbl-wrap"><table class="tbl mh"><thead><tr><th>Lote</th><th>Bodega</th><th>Estado</th><th>Auditor / contraparte</th><th>Inicio – término</th><th class="n">Contados</th><th class="n">Con dif.</th><th></th></tr></thead><tbody>${rows.map(({ l, b, t, d, nd }) => `<tr class="click" data-act="openRep" data-lot="${esc(l.id)}" data-b="${b}"><td><span class="code">${pad(l.numero)}</span></td><td><b class="t">${b}</b></td><td><span class="pill ${EST[t.estado].c}">${EST[t.estado].l}</span></td><td>${esc(t.auditorNombre || (t.anterior?.auditorNombre ?? '—'))}<small>${esc(t.contraparte || '')}</small></td><td class="num">${fmtT(t.inicio)} – ${t.termino ? fmtT(t.termino) : '…'}<small>${fmtD(t.inicio)}</small></td><td class="n">${d.rows.length}</td><td class="n ${nd ? 'dneg' : 'dzero'}">${nd}</td><td class="n"><span class="btn sm">${IC.file} Ver informe</span></td></tr>`).join('') || `<tr class="empty-row"><td colspan="8"><div class="empty big">${ART.clipBig}<b>Aún no hay lotes con conteo</b><span>Todavía no se han registrado lotes con conteo en este inventario. Cuando existan, se mostrarán aquí con su estado y resultados.</span></div></td></tr>`}</tbody></table></div>`;
+      el.innerHTML = `<div class="tbl-wrap"><table class="tbl mh"><thead><tr><th>Lote</th><th>Bodega</th><th>Estado</th><th>Auditor / contraparte</th><th>Inicio – término</th><th class="n">Contados</th><th class="n">Con dif.</th><th></th></tr></thead><tbody>${rows.map(({ l, b, t, d, nd }) => `<tr class="click" data-act="openRep" data-lot="${esc(l.id)}" data-b="${b}"><td><b class="lnum">${pad(l.numero)}</b></td><td><b class="t">${b}</b></td><td><span class="pill ${EST[t.estado].c}">${EST[t.estado].l}</span></td><td>${esc(t.auditorNombre || (t.anterior?.auditorNombre ?? '—'))}<small>${esc(t.contraparte || '')}</small></td><td class="num">${fmtT(t.inicio)} – ${t.termino ? fmtT(t.termino) : '…'}<small>${fmtD(t.inicio)}</small></td><td class="n">${d.rows.length}</td><td class="n ${nd ? 'dneg' : 'dzero'}">${nd}</td><td class="n"><span class="btn sm">${IC.file} Ver informe</span></td></tr>`).join('') || `<tr class="empty-row"><td colspan="8"><div class="empty big">${ART.clipBig}<b>Aún no hay lotes con conteo</b><span>Todavía no se han registrado lotes con conteo en este inventario. Cuando existan, se mostrarán aquí con su estado y resultados.</span></div></td></tr>`}</tbody></table></div>`;
     } else {
       let rows = consolidated();
       if (q) rows = rows.filter(r => r.c.includes(q) || norm(r.it.desc).includes(q));
@@ -2068,8 +2329,8 @@ TAB.reports = {
       if (S.repUncounted) rows = rows.filter(r => r.c1 === null && r.c2 === null);
       const tot = rows.length; rows = rows.slice(0, 600);
       const cell = (v, p) => v === null ? '<span class="dzero">—</span>' : `${fmtN(v)}${p ? '<small>prelim.</small>' : ''}`;
-      el.innerHTML = `<div class="infobox">${IC.info}<span>Consolidado por producto: muestra la cantidad total acordada por auditoría y bodega. «Sist.» es la cantidad del sistema; «Cont.» es la cantidad contada; y «Dif.» es la diferencia (Cont. − Sist.: positiva es sobrante, negativa es faltante). «prelim.» marca lotes abiertos o sin conciliar. ${nUnc} ${nUnc === 1 ? 'producto aún no se cuenta' : 'productos aún no se cuentan'} en ningún lote.${tot > 600 ? ` Se muestran 600 de ${tot}; usa la búsqueda o exporta a Excel.` : ''}</span></div>
-        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Código</th><th>Descripción</th><th class="n">Lote</th><th class="n">Sist. E1</th><th class="n">Cont. E1</th><th class="n">Dif. E1</th><th class="n">Sist. E2</th><th class="n">Cont. E2</th><th class="n">Dif. E2</th></tr></thead><tbody>${rows.map(r => `<tr><td><span class="code">${esc(r.c)}</span></td><td class="desc up">${esc(r.it.desc)}<small>${esc(r.it.um)}</small></td><td class="n">${r.lote || '<span class="dzero">—</span>'}</td><td class="n">${fmtN(r.it.e1)}</td><td class="n">${cell(r.c1, r.p1)}</td><td class="n">${fmtDif(r.d1)}</td><td class="n">${fmtN(r.it.e2)}</td><td class="n">${cell(r.c2, r.p2)}</td><td class="n">${fmtDif(r.d2)}</td></tr>`).join('') || `<tr class="empty-row"><td colspan="9"><div class="empty">${ART.clip}<b>Sin resultados</b><span>Cambia la búsqueda o los filtros.</span></div></td></tr>`}</tbody></table></div>`;
+      el.innerHTML = `<div class="infobox">${IC.info}<span><b>Consolidado por producto:</b> muestra la cantidad total acordada por auditoría y bodega. «Sist.» es la cantidad del sistema; «Cont.» es la cantidad contada; y «Dif.» es la diferencia (Cont. − Sist.: positiva es sobrante, negativa es faltante). «prelim.» marca lotes abiertos o sin conciliar. ${nUnc} ${nUnc === 1 ? 'producto aún no se cuenta' : 'productos aún no se cuentan'} en ningún lote.${tot > 600 ? ` Se muestran 600 de ${tot}; usa la búsqueda o exporta a Excel.` : ''}</span></div>
+        <div class="tbl-wrap"><table class="tbl ctbl"><thead><tr><th>Código</th><th>Descripción</th><th class="n">Lote</th><th class="n">Sist. E1</th><th class="n">Cont. E1</th><th class="n">Dif. E1</th><th class="n">Sist. E2</th><th class="n">Cont. E2</th><th class="n">Dif. E2</th></tr></thead><tbody>${rows.map(r => `<tr><td><b class="t">${esc(r.c)}</b></td><td class="desc up">${esc(r.it.desc)}<small>${esc(r.it.um)}</small></td><td class="n">${r.lote || '<span class="dzero">—</span>'}</td><td class="n">${fmtN(r.it.e1)}</td><td class="n">${cell(r.c1, r.p1)}</td><td class="n">${fmtDif(r.d1)}</td><td class="n">${fmtN(r.it.e2)}</td><td class="n">${cell(r.c2, r.p2)}</td><td class="n">${fmtDif(r.d2)}</td></tr>`).join('') || `<tr class="empty-row"><td colspan="9"><div class="empty">${ART.clip}<b>Sin resultados</b><span>Cambia la búsqueda o los filtros.</span></div></td></tr>`}</tbody></table></div>`;
     }
   }
 };
@@ -2083,10 +2344,10 @@ TAB.invs = {
   update(){
     const el = $('#inv-list'); if (!el) return;
     const div = i => ({ cantidad:`en ${i.division?.param} lotes`, letra:'por familia', prefijo:`por grupo (${i.division?.param} caracteres)`, fijo:`${i.division?.param} productos por lote` }[i.division?.mode] || '—');
-    el.innerHTML = S.invs.length ? S.invs.map(i => `<div class="panel inv-card"><span class="inv-ic">${IC.box}</span><span class="vline"></span><div style="min-width:0">
-      <div class="ttl"><h3>${esc(i.nombre)}</h3><span class="pill lg ${i.estado === 'cerrado' ? 'skip' : 'ok'}">${i.estado === 'cerrado' ? 'Cerrado' : 'Abierto'}</span>${i.id === S.invId ? '<span class="tag a">Seleccionado</span>' : ''}</div>
+    el.innerHTML = S.invs.length ? S.invs.map(i => `<div class="panel inv-card"><span class="inv-ic">${ART.inv}</span><span class="vline"></span><div style="min-width:0">
+      <div class="ttl"><h3>${esc(i.nombre)}</h3><span class="pill lg ${i.estado === 'cerrado' ? 'skip' : 'ok'}">${i.estado === 'cerrado' ? 'Cerrado' : 'Abierto'}</span>${i.id === S.invId ? '<span class="tag sel">Seleccionado</span>' : ''}</div>
       <div class="meta"><span>${IC.calendar}${i.fecha ? i.fecha.split('-').reverse().join('-') : fmtD(i.creado)}</span><span>${IC.box}${i.totalItems} productos</span><span>${IC.layers}${i.totalLotes} lotes</span><span>${IC.sitemap}División: ${esc(div(i))}</span></div>
-      <div class="btn-row"><button class="btn" data-act="invOpen" data-id="${esc(i.id)}">${IC.pulse} Ver en vivo</button><button class="btn" data-act="invBlind" data-id="${esc(i.id)}">${i.conteoCiego !== false ? 'Mostrar saldo al contar' : 'Usar conteo ciego'}</button><button class="btn" data-act="invToggle" data-id="${esc(i.id)}">${i.estado === 'cerrado' ? 'Reabrir inventario' : 'Cerrar inventario'}</button><button class="btn danger-o icon" data-act="invDel" data-id="${esc(i.id)}" aria-label="Eliminar inventario" title="Eliminar inventario">${IC.trash}</button></div></div></div>`).join('') : noInvHTML();
+      </div><div class="btn-row"><button class="btn" data-act="invOpen" data-id="${esc(i.id)}">${IC.pulse} Ver en vivo</button><button class="btn" data-act="invBlind" data-id="${esc(i.id)}">${i.conteoCiego !== false ? 'Mostrar saldo al contar' : 'Usar conteo ciego'}</button><button class="btn" data-act="invToggle" data-id="${esc(i.id)}">${i.estado === 'cerrado' ? 'Reabrir inventario' : 'Cerrar inventario'}</button><button class="btn danger-o icon" data-act="invDel" data-id="${esc(i.id)}" aria-label="Eliminar inventario" title="Eliminar inventario">${IC.trash}</button></div></div>`).join('') : noInvHTML();
   }
 };
 function openNewInv(){
@@ -2162,7 +2423,7 @@ TAB.users = {
   update(){
     const el = $('#users-tbl'); if (!el) return;
     const us = S.users.slice().sort((a, b) => (a.rol === b.rol ? a.nombre.localeCompare(b.nombre) : a.rol === 'admin' ? -1 : 1));
-    el.innerHTML = `<div class="tcards"><table><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Área</th><th>Estado</th><th></th></tr></thead><tbody>${us.map(u => `<tr class="click" data-act="userEdit" data-id="${esc(u.id)}"><td><span class="who">${avatar(u, 44)}${esc(u.nombre)}</span></td><td>${esc(u.usuario)}</td><td>${u.rol === 'admin' ? '<span class="tag a">Encargado</span>' : '<span class="tag b">Auditor</span>'}</td><td>${esc(u.area || '—')}</td><td>${u.activo === false ? '<span class="pill lg skip">Inactivo</span>' : '<span class="pill lg ok">Activo</span>'}</td><td><span class="edit">${IC.edit}Editar</span></td></tr>`).join('')}</tbody></table></div>`;
+    el.innerHTML = `<div class="tbl-wrap"><table class="tbl utbl"><thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Área</th><th>Estado</th><th></th></tr></thead><tbody>${us.map(u => `<tr class="click" data-act="userEdit" data-id="${esc(u.id)}"><td><span class="who">${avatar(u, 44)}${esc(u.nombre)}</span></td><td class="mono">${esc(u.usuario)}</td><td>${u.rol === 'admin' ? '<span class="tag a">Encargado</span>' : '<span class="tag b">Auditor</span>'}</td><td>${esc(u.area || '—')}</td><td>${u.activo === false ? '<span class="pill lg skip">Inactivo</span>' : '<span class="pill lg ok">Activo</span>'}</td><td class="n"><span class="edit">${IC.edit}Editar</span></td></tr>`).join('')}</tbody></table></div>`;
   }
 };
 function openUserEdit(id){
@@ -2200,15 +2461,15 @@ TAB.settings = {
       <section class="panel set-card"><div class="panel-h"><h3>${IC.pin}Ubicaciones de productos</h3></div><div class="panel-b">${ART.rack}<span class="vline"></span><div class="body">
         <p class="stat-line"><b class="num">${nU}</b> códigos con ubicación &nbsp;·&nbsp; <b class="num">${(S.ubic.labels || []).length}</b> ubicaciones en la bodega</p>
         <p>Al contar, la ubicación aparece como sugerencia y es opcional. Sube el respaldo JSON del mapa de bodega (formato warehouse-layout) o un JSON simple <span class="mono">{"CODIGO": ["Rack 1 · Sección 2"]}</span>. La sección de cada lote se calcula con las ubicaciones de los productos que se cuentan en él (o la escribe un encargado). Archivo actual: ${esc(S.ubic.fuente || '—')}.</p>
-        <div class="btn-row"><label class="btn primary" for="ub-f">${IC.upload} Cargar JSON de ubicaciones</label><input type="file" id="ub-f" accept=".json,application/json" hidden><button class="btn" data-act="ubicRecalc">${IC.layers} Usar secciones automáticas en los lotes</button></div></div></div></section>
+        <div class="btn-row"><label class="btn primary" for="ub-f">${IC.upload} Cargar JSON de ubicaciones</label><input type="file" id="ub-f" accept=".json,application/json" hidden><button class="btn soft" data-act="ubicRecalc">Usar secciones automáticas en los lotes</button></div></div></div></section>
       <section class="panel set-card"><div class="panel-h"><h3>${IC.sync}Sincronización entre dispositivos</h3>${connBadge(true)}</div><div class="panel-b">${ART.devices}<span class="vline"></span><div class="body">
         ${S.connErr ? `<div class="banner">${esc(S.connErr)}</div>` : ''}
         <p>${S.be.kind === 'firebase' ? `Conectado a Firebase · proyecto <b class="mono">${esc(fb?.projectId)}</b>. Todos los dispositivos ven los cambios al instante y los conteos se guardan aunque se corte la señal.` : 'Ahora los datos se guardan solo en este navegador (sirve para probar en varias pestañas). Para trabajar con varios dispositivos en tiempo real, conecta un proyecto de Firebase (gratuito) pegando su configuración.'}</p>
         <div class="field"><label class="field-label" for="fb-cfg">Configuración de Firebase</label><textarea class="inp mono" id="fb-cfg" rows="6" placeholder="const firebaseConfig = {\n  apiKey: &quot;...&quot;,\n  authDomain: &quot;...&quot;,\n  projectId: &quot;...&quot;,\n  appId: &quot;...&quot;\n};" style="font-size:13px">${fb ? esc(JSON.stringify(fb, null, 2)) : ''}</textarea><span class="hint">Lo ideal es dejarla escrita en el archivo (constante FIREBASE_CONFIG) para que todos los dispositivos se conecten solos. Pegarla aquí solo afecta a este dispositivo. Detalles en README.md.</span></div>
         <div class="btn-row"><button class="btn primary" data-act="fbSave">${IC.link} Conectar y recargar</button>${S.cfg.backend === 'firebase' ? '<button class="btn danger-o" data-act="fbOff">Volver a modo local</button>' : ''}${FIREBASE_CONFIG && LS.get('invlote.cfg', null) ? '<button class="btn" data-act="fbDefault">Usar la configuración incluida en la app</button>' : ''}</div></div></div></section>
-      <section class="panel set-plain"><div class="panel-h"><h3>${IC.db}Respaldo</h3><span>${IC.download}</span></div><div class="panel-b">
+      <section class="panel set-card"><div class="panel-h"><h3>${IC.layers}Respaldo</h3></div><div class="panel-b">${ART.backup}<span class="vline"></span><div class="body">
         <p style="color:var(--ink-2)">Exporta todo (usuarios, inventarios, lotes y conteos) a un archivo JSON. Sirve para pasar los datos del modo local a la nube o guardar una copia.</p>
-        <div class="btn-row"><button class="btn" data-act="backupOut">${IC.download} Exportar respaldo</button><label class="btn" for="bk-f">${IC.upload} Importar respaldo</label><input type="file" id="bk-f" accept=".json" hidden>${S.be.kind === 'local' ? `<button class="btn danger-o" data-act="demoReset">${IC.refresh} Restablecer datos de demostración</button>` : ''}</div></div></section>`;
+        <div class="btn-row"><button class="btn soft" data-act="backupOut">${IC.download} Exportar respaldo</button><label class="btn soft" for="bk-f">${IC.upload} Importar respaldo</label><input type="file" id="bk-f" accept=".json" hidden>${S.be.kind === 'local' ? `<button class="btn danger-o" data-act="demoReset">Restablecer datos de demostración</button>` : ''}</div></div></div></section>`;
     $('#ub-f').addEventListener('change', e => uploadUbic(e.target.files[0]));
     $('#bk-f').addEventListener('change', e => importBackup(e.target.files[0]));
   }
