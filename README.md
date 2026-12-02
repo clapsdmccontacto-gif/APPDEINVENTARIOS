@@ -95,6 +95,10 @@ Cuando alguien toma un lote, los productos que va contando quedan agregados a es
 código ya se contó en otro lote de la misma bodega, la app lo avisa ("Ya contado en E1 en
 lote 03") para evitar contarlo dos veces. Si de verdad está en dos lugares, se suman.
 
+Los lotes se pueden ver como **tarjetas** (con el estado de E1 y E2, quién cuenta y cuántos
+productos lleva) o como **mapa**: una casilla por lote, con E1 arriba y E2 abajo, coloreadas
+según su estado. Con más de 40 lotes la app abre el mapa por defecto.
+
 La **sección de bodega** de cada lote se calcula sola con las ubicaciones de los productos
 contados en él. El encargado también puede escribirla a mano (por ejemplo "Rack 1 a 3")
 desde *Panel → Lotes → abrir el lote → Editar nombre y sección*.
