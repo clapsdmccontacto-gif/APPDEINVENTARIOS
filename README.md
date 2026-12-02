@@ -1,0 +1,168 @@
+# Toma de Inventario · conteo por lotes (E1 / E2)
+
+App web de un solo archivo (`index.html`) para inventariar por lotes con doble conteo
+(auditoría + bodega), estado de lotes en vivo, panel para encargados e informes.
+
+Funciona en celular, tablet y computador. No necesita instalación: se abre en el navegador
+(Chrome recomendado) y se puede "Agregar a pantalla de inicio".
+
+---
+
+## 1. Probarla ahora (modo local)
+
+Abre `index.html` en Chrome. Viene con datos de demostración:
+
+| Usuario | Rol | PIN |
+|---|---|---|
+| `admin1`, `admin2` | Encargado (panel en vivo, informes, administración) | 1234 |
+| `auditor1`, `auditor2` | Auditor (toma lotes y cuenta) | 1234 |
+
+En modo local los datos quedan **solo en ese navegador**. Para ver el "en vivo", abre dos
+pestañas: una con `admin1` y otra con `auditor1`.
+
+## 2. Usarla de verdad en varios dispositivos (Firebase, gratis)
+
+1. Entra a <https://console.firebase.google.com> → **Crear proyecto**.
+2. **Compilación → Firestore Database → Crear base de datos** (modo producción, región
+   `southamerica-east1` o la más cercana).
+3. En Firestore → **Reglas**, pega el contenido de `firestore.rules` y publica.
+4. **Compilación → Authentication → Comenzar → Método de acceso → Anónimo → Habilitar.**
+5. **Configuración del proyecto (engranaje) → Tus apps → Web `</>`** → registra la app y copia
+   el bloque `firebaseConfig`.
+6. Edita `index.html` (en GitHub: abre el archivo → ícono del lápiz), busca
+   `const FIREBASE_CONFIG = null;` y reemplázalo por tu configuración:
+
+   ```js
+   const FIREBASE_CONFIG = {
+     apiKey: "AIza...",
+     authDomain: "tu-proyecto.firebaseapp.com",
+     projectId: "tu-proyecto",
+     storageBucket: "tu-proyecto.appspot.com",
+     messagingSenderId: "123456789",
+     appId: "1:123456789:web:abc123"
+   };
+   ```
+
+7. Publica la app en internet con **https** (la cámara solo funciona con https):
+   - **GitHub Pages (más fácil, ya está en este repositorio):** en GitHub →
+     **Settings → Pages → Build and deployment → Source: Deploy from a branch →
+     Branch: `main` / `(root)` → Save**. En uno o dos minutos queda en
+     <https://clapsdmccontacto-gif.github.io/APPDEINVENTARIOS/>. Cada cambio que subas a
+     `main` se publica solo.
+   - **Firebase Hosting:** el repositorio ya trae `firebase.json`. Con el repositorio
+     descargado en tu computador:
+
+     ```bash
+     npm install -g firebase-tools
+     ```
+
+     ```bash
+     firebase login
+     ```
+
+     ```bash
+     firebase deploy --project TU-PROYECTO
+     ```
+
+     Eso publica la app y también las reglas de `firestore.rules`.
+   - **Netlify:** <https://app.netlify.com/drop> → arrastra la carpeta → te da un link.
+
+8. Abre el link. La primera vez pedirá **crear el primer encargado**. Desde
+   **Panel → Usuarios** se crean el segundo encargado y los auditores de contabilidad.
+9. **Panel → Inventarios → Nuevo inventario** → sube el Excel del catálogo.
+
+Con Firebase, cada conteo se ve al instante en todos los dispositivos, y si se corta la
+señal en la bodega, los conteos se guardan en el teléfono y se envían al volver la conexión.
+
+**Pasar datos del modo local a la nube:** en modo local, *Ajustes → Exportar respaldo*;
+luego, conectado a Firebase, *Ajustes → Importar respaldo*.
+
+---
+
+## 3. Cómo funciona
+
+### Excel del catálogo
+Lee la primera hoja y busca los encabezados (sin importar mayúsculas ni espacios):
+`CODIGO`, `NOMBRE` (o `DESCRIPCION`), `U/M`, `SALDO E1`, `SALDO E2` (también `FAMILIA`, `MARCA`).
+`SALDO E3` se ignora: solo se inventarían E1 y E2. Los códigos duplicados se suman.
+
+### Lotes
+Al crear el inventario la app solo pregunta **¿Cuántos lotes quieres?** y crea esa cantidad
+de lotes **vacíos** (Lote 01, Lote 02…), sin códigos asignados. El Excel solo se usa como
+catálogo para buscar los productos y comparar con el saldo del sistema.
+
+Cuando alguien toma un lote, los productos que va contando quedan agregados a ese lote. Si un
+código ya se contó en otro lote de la misma bodega, la app lo avisa ("Ya contado en E1 en
+lote 03") para evitar contarlo dos veces. Si de verdad está en dos lugares, se suman.
+
+La **sección de bodega** de cada lote se calcula sola con las ubicaciones de los productos
+contados en él. El encargado también puede escribirla a mano (por ejemplo "Rack 1 a 3")
+desde *Panel → Lotes → abrir el lote → Editar nombre y sección*.
+
+En *Informes → Consolidado*, el filtro **Solo sin contar** muestra los productos del catálogo
+que todavía no se cuentan en ningún lote.
+
+### Estados del lote (por bodega E1 y E2, en vivo)
+`Libre` → `En curso` → `Terminado`, o `No inventariado` (lo marca el encargado, o se marca
+solo al cerrar el inventario con lotes que nadie tomó). Un lote en curso puede ser
+**compartido**: otro auditor se une como apoyo y sus conteos se suman.
+
+### Flujo del auditor
+1. Elige el lote → la bodega (E1/E2) → ve su usuario como auditor responsable → escribe el
+   nombre de la **contraparte de bodega** → *Confirmar y tomar lote*.
+2. **Identificación:** inventario, lote, sección, contraparte, auditor, fecha y hora de inicio.
+3. **Conteo:** el lote empieza vacío y cada producto contado se agrega a él. Se puede escanear con la cámara (lector nativo del navegador o ZXing), leer desde una
+   foto, usar una pistola lectora USB/Bluetooth (escribe y da Enter), o buscar por código o
+   descripción. Por producto: cantidad, ubicación (opcional, sugerida) y observaciones.
+   Un selector indica si se registra el conteo de **Auditoría** o de **Bodega**: quedan los
+   dos registros por separado en el mismo dispositivo. *Escaneo rápido* suma 1 por lectura.
+4. **Conciliación:** compara ambos conteos, se resuelve cada diferencia con la cantidad
+   acordada y **ambas partes confirman** que están de acuerdo (si los conteos cambian después,
+   se pide confirmar de nuevo).
+5. **Informe:** datos del lote, hora de inicio y término, productos contados (auditoría,
+   bodega, acordado, sistema, diferencia), productos sin conteo y conclusiones.
+   *Terminar lote* lo cierra (solo un encargado puede reabrirlo). *Liberar lote* lo deja libre
+   para otra persona y conserva lo contado.
+
+**Conteo ciego** (opcional por inventario): el saldo del sistema no se muestra al contar,
+solo en el informe.
+
+### Panel de encargados
+- **En vivo:** avance E1/E2, quién está contando qué lote, con quién, en qué paso y hace
+  cuánto tuvo actividad; feed de cada registro y grilla de lotes.
+- **Lotes:** tabla completa; al abrir un lote: liberar, cerrar, reabrir para recontar
+  (conservando o borrando conteos), marcar no inventariado, editar nombre/sección, historial.
+- **Informes:** por lote y consolidado (sistema vs contado en E1 y E2) y **exportación a
+  Excel** con 3 hojas: Consolidado, Conteos (auditoría y bodega por separado) y Lotes.
+- **Inventarios, Usuarios, Ajustes** (ubicaciones, conexión, respaldo).
+
+### Ubicaciones
+Vienen precargadas desde `respaldo_ubicaciones_bodega_4.json` (411 códigos, 313 ubicaciones).
+Para actualizarlas: *Ajustes → Cargar JSON de ubicaciones* (mismo formato del mapa de bodega,
+o un JSON simple `{"CODIGO": ["Rack 1 · Sección 2 · Altura 3"]}`).
+
+---
+
+## 4. Seguridad: qué tener en cuenta
+- El acceso es con **usuario + PIN**; el PIN se guarda cifrado (hash), no en texto.
+- La app pide usuario y PIN, pero las reglas de Firestore solo exigen la sesión anónima de
+  Firebase. Alguien con conocimientos técnicos y el link podría leer o escribir la base sin
+  pasar por la app. Para cerrarlo más: en Firebase, *Authentication → Configuración →
+  Dominios autorizados* deja solo tu dominio, y activa *App Check*. El paso siguiente sería
+  cambiar el ingreso por correo y contraseña de Firebase con reglas por rol.
+- No compartas públicamente el link si el inventario es información sensible.
+- **Este repositorio es público.** `index.html` trae precargadas las ubicaciones de bodega
+  (códigos y descripciones) y un catálogo de ejemplo de la familia N con saldos. Si no quieres
+  que se vean, cambia el repositorio a privado en *Settings → General → Danger Zone*
+  (GitHub Pages con repositorio privado requiere un plan pago de GitHub; Firebase Hosting y
+  Netlify no). La configuración de Firebase que pegues no es una clave secreta: está hecha
+  para ir en la página, la protección son las reglas de Firestore.
+
+## Archivos
+
+| Archivo | Qué es |
+|---|---|
+| `index.html` | La app completa (encargados y auditores) |
+| `firestore.rules` | Reglas de seguridad para Firestore |
+| `firebase.json` | Configuración para publicar con Firebase Hosting |
+| `PROMPT.md` | Descripción completa de la app, para usar como prompt en otras herramientas |

@@ -1,0 +1,12 @@
+rules_version = '2';
+// Reglas para "Toma de Inventario".
+// Solo dispositivos que abrieron la app (sesión anónima de Firebase) pueden leer y escribir.
+// El control de quién es encargado o auditor lo hace la app con usuario + PIN.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{coleccion}/{doc} {
+      allow read, write: if request.auth != null
+        && coleccion in ['users', 'inventories', 'catalog', 'lots', 'counts', 'presence', 'settings'];
+    }
+  }
+}
