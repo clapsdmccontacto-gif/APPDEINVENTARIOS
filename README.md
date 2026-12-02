@@ -131,6 +131,24 @@ solo al cerrar el inventario con lotes que nadie tomó). Un lote en curso puede 
 **Conteo ciego** (opcional por inventario): el saldo del sistema no se muestra al contar,
 solo en el informe.
 
+### Lectura de códigos de barras
+Las etiquetas de bodega usan **Code 128** con el mismo código del producto (por ejemplo `A1303`).
+La app los lee de tres formas:
+- **Cámara:** usa el lector del sistema si el navegador lee Code 128 (Chrome en Android); si no,
+  usa zxing-cpp en WebAssembly, que viene incluido en `assets/zxing/` (iPhone, Windows, etc.).
+  Tiene linterna y zoom cuando el teléfono los ofrece, y un campo para escribir el código si no lee.
+  **La cámara solo funciona abriendo la app desde https** (el link de GitHub Pages); en la vista
+  previa de claude.ai o abriendo el archivo directamente no hay cámara.
+- **Foto:** saca una foto a la etiqueta y la app lee el código.
+- **Pistola lectora USB o Bluetooth:** funciona aunque no esté seleccionado el campo de búsqueda.
+
+Con **Escaneo rápido** activado, la cámara queda abierta y cada lectura suma 1 al conteo
+seleccionado (para volver a sumar el mismo código, sácalo del recuadro un momento).
+
+Si un código no está en el catálogo del inventario, la app lo avisa, muestra la descripción y
+ubicación que tenga en el archivo de ubicaciones, y permite buscarlo por descripción o contarlo igual
+(queda marcado como «fuera del catálogo» en el informe).
+
 ### Panel de encargados
 - **En vivo:** avance E1/E2, quién está contando qué lote, con quién, en qué paso y hace
   cuánto tuvo actividad; feed de cada registro y grilla de lotes.
@@ -168,6 +186,7 @@ o un JSON simple `{"CODIGO": ["Rack 1 · Sección 2 · Altura 3"]}`).
 |---|---|
 | `index.html` | La app completa (encargados y auditores) |
 | `assets/ilustraciones/` | Ilustraciones del kit de diseño Índigo (deben quedar junto a `index.html`) |
+| `assets/zxing/` | Lector de códigos de barras (zxing-cpp en WebAssembly, licencia MIT). Debe quedar junto a `index.html` |
 | `firestore.rules` | Reglas de seguridad para Firestore |
 | `firebase.json` | Configuración para publicar con Firebase Hosting |
 | `PROMPT.md` | Descripción completa de la app, para usar como prompt en otras herramientas |
