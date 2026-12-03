@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0D6570">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
@@ -940,6 +940,148 @@ h1{font-weight:800;letter-spacing:-.035em}
 .scan-row.undone{opacity:.5;text-decoration:line-through}
 .scan-manual{display:flex;gap:8px}
 .scan-manual .inp{height:44px;font-family:var(--f-mono)}
+
+/* ======================================================================
+   CELULAR: sin zoom por doble toque, sin desplazamiento lateral, menú fijo abajo
+   ====================================================================== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{overflow-x:hidden}
+@supports (overflow:clip){body{overflow-x:clip}}
+button,a,input,select,textarea,label,summary,.tile,.lot-card,.prow,.stat,.res{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.conn:not(.local):not(.off){background:var(--done-soft);color:var(--done)}
+.conn:not(.local):not(.off) i{background:var(--done-dot)}
+
+@media (max-width:1023px){
+  .shell .side{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:30;height:auto;padding:0 0 env(safe-area-inset-bottom,0px);border:0;border-top:1px solid var(--line);background:var(--surface);box-shadow:0 -4px 18px rgba(39,33,84,.07)}
+  .shell .tabs-in{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible;gap:2px;padding:5px max(4px,env(safe-area-inset-left,0px)) 5px max(4px,env(safe-area-inset-right,0px));width:100%}
+  .shell .tabs button{flex-direction:column;justify-content:center;gap:3px;padding:7px 1px 6px;font-size:10.5px;font-weight:600;border-radius:10px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+  .shell .tabs button svg{width:22px;height:22px}
+  .shell .tabs button.on{background:var(--accent-soft);color:var(--accent)}
+  .main-col > .page{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+}
+
+@media (max-width:700px){
+  .stats{grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;flex:1 1 100%;max-width:none}
+  .stat{padding:8px 4px 7px;text-align:center}
+  .stat .sv{font-size:19px}
+  .stat .sl{flex-direction:column;gap:3px;font-size:10.5px;white-space:normal;line-height:1.15;justify-content:center}
+  .legend{gap:10px}
+  .legend-r{width:100%;gap:8px;flex-wrap:nowrap}
+  .legend-r .seg{flex:1 1 auto;flex-wrap:nowrap}
+  .legend-r .seg button{flex:1;justify-content:center;padding:7px 6px}
+}
+
+@media (max-width:640px){
+  .inp,select.inp,textarea.inp,.scan-input .inp,.search-box .inp,.scan-manual .inp{font-size:16px}
+  .page,.main-col > .page{padding-top:16px;gap:16px}
+  .page{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+  h1{font-size:25px}
+  .inv-title{font-size:23px}
+  .eyebrow{font-size:11px}
+  .ph{gap:12px}
+  .ph p.desc{font-size:14px}
+  .ph .btn.primary{height:44px;padding:0 16px;font-size:15px}
+  .ctx{gap:12px}
+  .ctx .btn.xl{height:44px;font-size:15px;padding:0 16px;width:100%}
+  .search-box{flex:1 1 100%;min-width:0}
+  .live-dot{padding:6px 12px;font-size:13px}
+  .toolbar{gap:10px}
+  .toolbar .grow{display:none}
+  #rep-mode{width:100%}
+  #rep-mode button{flex:1;justify-content:center;padding:9px 10px}
+  /* indicadores: dos por fila */
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{padding:12px;column-gap:10px;min-height:0}
+  .kpi.ring > svg{width:46px;height:46px}
+  .kpi.ring text{font-size:17px}
+  .kpi .ki{width:28px;height:28px}
+  .kpi .ki svg{width:24px;height:24px}
+  .kpi .k-l{font-size:10px;letter-spacing:.04em}
+  .kpi .k-v{font-size:21px}
+  .kpi .k-v small{font-size:13px}
+  .kpi .k-s{font-size:11.5px}
+  .kpis .kpi:last-child{grid-column:1/-1}
+  .live-cols{gap:12px}
+  .panel-h{padding:13px 16px}
+  .panel-h h3{font-size:16px}
+  .empty{padding:18px 14px 22px}
+  .empty .art{max-width:190px;max-height:80px}
+  .empty.big .art{max-width:240px;max-height:100px}
+  .empty.big b{font-size:20px}
+  .lot-map{grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:7px;padding:10px}
+  .tile b{font-size:14px}
+  .tile i{font-size:9.5px;padding:1px 4px}
+  .lot-grid{grid-template-columns:1fr}
+  /* filtros del conteo en dos columnas, sin correr hacia el lado */
+  .plist-head .seg,#pfilter{display:grid;grid-template-columns:1fr 1fr;width:100%;overflow:visible}
+  .plist-head .seg button,#pfilter button{justify-content:center;white-space:nowrap}
+  /* tablas como tarjetas */
+  .tbl-wrap{overflow:visible;border:0;background:transparent;box-shadow:none;border-radius:0}
+  table.tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl thead{display:none}
+  .tbl tbody{display:grid;gap:10px}
+  .tbl tbody tr{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px;box-shadow:var(--shadow)}
+  .tbl tbody tr:nth-child(even) td,.tbl tbody tr:hover td{background:transparent}
+  .tbl td{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:6px 0!important;border:0!important;border-bottom:1px dashed var(--line)!important;text-align:right!important;white-space:normal!important;min-width:0!important;font-size:14px}
+  .tbl td:last-child{border-bottom:0!important}
+  .tbl td::before{content:attr(data-l);flex:none;max-width:48%;text-align:left;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);font-family:var(--f-body)}
+  .tbl td[data-l=""]::before{display:none}
+  .tbl td[data-l=""]{justify-content:flex-end}
+  .tbl td > *{min-width:0}
+  .tbl td small{text-align:right}
+  .tbl tr.empty-row{padding:0;border:0;box-shadow:none;background:transparent}
+  .tbl tr.empty-row td{display:block;border:0!important;text-align:center!important}
+  .tbl tr.empty-row td::before{display:none}
+  .tbl.utbl td{padding:6px 0!important;font-size:14px}
+  .utbl .who{font-size:15px}
+  .utbl .who .av{width:36px!important;height:36px!important}
+  .tblock .kv{grid-template-columns:1fr 1fr}
+  .kv{grid-template-columns:1fr 1fr}
+  .kv > div{padding:12px 14px}
+  .kv dd{font-size:14.5px}
+  .sumrow{grid-template-columns:1fr 1fr}
+  .sumrow b{font-size:20px}
+  /* inventarios y ajustes */
+  .inv-card{padding:16px;gap:12px}
+  .inv-card .meta{font-size:13px;gap:8px 0}
+  .inv-card .meta span{padding:0 10px}
+  .inv-card .btn-row .btn{height:40px;font-size:13.5px;padding:0 12px}
+  .set-card .panel-b{padding:14px 16px;gap:12px}
+  .set-card .art{max-width:160px;max-height:110px}
+  .set-card .btn-row .btn{width:100%}
+  /* conteo */
+  .ticket{border-radius:12px}
+  .dock{border-radius:12px}
+  .step-foot{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+  .scan-wrap{max-height:44dvh}
+  .agree label{padding:13px}
+  .concil-in{width:84px}
+  .dlg-b{padding:4px 16px 18px}
+  .dlg-h{padding:16px 14px 10px 18px}
+}
+@media (max-width:380px){
+  .stat .sl{font-size:9.5px}
+  .shell .tabs button{font-size:9.5px}
+  .kpi .k-v{font-size:19px}
+}
+@media (max-width:700px){
+  .legend-r .seg button{white-space:nowrap}
+  .legend-r .seg.fill{flex:0 0 auto}
+  .legend-r .seg.fill button{padding:7px 9px}
+}
+@media (max-width:640px){
+  .toolbar .switch{white-space:normal;flex:1 1 140px;font-size:14px}
+  .infobox{font-size:13px;padding:12px 14px}
+}
+#rep-dyn,#rp,#la-dyn,#con-dyn{grid-template-columns:minmax(0,1fr)}
+@media (max-width:640px){
+  .tbl td,.tbl td *{overflow-wrap:anywhere}
+}
+@media (max-width:420px){
+  .legend-r{flex-wrap:wrap}
+  .legend-r .vsep{display:none}
+  .legend-r .seg,.legend-r .seg.fill{flex:1 1 100%}
+}
 </style>
 </head>
 <body>
@@ -1220,7 +1362,7 @@ class FirebaseBackend {
   async update(coll, id, patch){ await this.ref(coll).doc(id).set(clean(patch), { merge: true }); }
   async remove(coll, id){ await this.ref(coll).doc(id).delete(); }
   async batch(ops){ for (let i = 0; i < ops.length; i += 400) { const b = this.fs.batch(); for (const o of ops.slice(i, i + 400)) { const r = this.ref(o.coll).doc(o.id); o.del ? b.delete(r) : b.set(r, clean(o.data)); } await b.commit(); } }
-  async tx(coll, id, fn){ const r = this.ref(coll).doc(id); return this.fs.runTransaction(async t => { const d = await t.get(r); const next = fn(d.exists ? { ...d.data(), id } : null); t.set(r, clean(next)); return next; }); }
+  async tx(coll, id, fn){ const r = this.ref(coll).doc(id); const next = await this.fs.runTransaction(async t => { const d = await t.get(r); const nx = fn(d.exists ? { ...d.data(), id } : null); t.set(r, clean(nx)); return nx; }); try { this.onTx?.(coll, id, next); } catch {} return next; }
 }
 
 /* ====================================================================
@@ -1292,6 +1434,7 @@ async function boot(){
     catch (e) { console.error(e); S.connErr = 'No se pudo conectar a la nube (' + (e.message || e) + '). Se está usando el modo local de este navegador.'; S.be = new LocalBackend(); }
   } else S.be = new LocalBackend();
   if (S.be.kind === 'local') await seedDemoIfEmpty();
+  S.be.onTx = (coll, id, doc) => { if (coll !== 'lots' || !doc || doc.invId !== S.invId) return; const k = S.lots.findIndex(l => l.id === id); const nd = { ...structuredClone(doc), id }; S.lots = k >= 0 ? S.lots.map((l, x) => x === k ? nd : l) : [...S.lots, nd].sort((a, b) => a.numero - b.numero); scheduleUpdate(); };
   sub('users', 'users', null, list => { S.users = list; const first = !S.usersReady; S.usersReady = true; onUsers(first); });
   sub('invs', 'inventories', null, list => { S.invs = list.sort((a, b) => (b.creado || 0) - (a.creado || 0)); onInvs(); });
   sub('settings', 'settings', null, list => { const u = list.find(d => d.id === 'ubicaciones'); if (u?.map) S.ubic = u; paintUbicList(); scheduleUpdate(); });
@@ -1940,7 +2083,7 @@ async function takeLot(lotId, b, contraparte){
     }
     lot.tomas[b] = t; return lot;
   });
-  S.work = { invId:S.invId, lotId, bodega:b, paso:1, max:1, rol:'auditor' }; saveWork();
+  S.work = { invId:S.invId, lotId, bodega:b, paso:1, max:1, rol:'auditor', since: now() }; saveWork();
   if (joined) toast('Te uniste al lote como apoyo.', 'ok');
   go('work');
 }
@@ -1959,20 +2102,27 @@ VIEWS.work = {
     if (!S.work) return go('home');
     if (S.invId !== S.work.invId) selectInv(S.work.invId);
     const c = workCtx();
-    if (!c || !S.catalog) { this.pending = true; $('#app').innerHTML = topbar() + `<main class="page"><div class="loading"><div class="spin"></div><span>Cargando lote…</span></div></main>`; return; }
+    if (!c || !S.catalog || this.syncing(c)) {
+      this.pending = true;
+      $('#app').innerHTML = topbar() + `<main class="page"><div class="loading"><div class="spin"></div><span>${c && this.syncing(c) ? 'Abriendo el lote…' : 'Cargando lote…'}</span></div></main>`;
+      clearTimeout(this._wt); this._wt = setTimeout(scheduleUpdate, 12500);
+      return;
+    }
     this.pending = false;
     if (!this.check(c)) return;
     $('#app').innerHTML = topbar() + `<main class="page"><div class="ticket" id="work-head"></div><ol class="stepper" id="stepper"></ol><section id="step" style="display:grid;gap:14px"></section></main>`;
     this.head(); STEPS[S.work.paso].render($('#step')); pingPresence();
   },
+  /* recién tomado: la nube puede tardar unos segundos en devolver el lote actualizado */
+  syncing(c){ return !!(S.work?.since && now() - S.work.since < 12000 && !(c.t.estado === 'en_curso' && isPart(c.t))); },
   check(c){
-    if (c.t.estado === 'en_curso' && isPart(c.t)) return true;
-    if (this.finishing) return false;
+    if (c.t.estado === 'en_curso' && isPart(c.t)) { if (S.work?.since) { delete S.work.since; saveWork(); } return true; }
+    if (this.finishing || this.syncing(c)) return false;
     const msg = c.t.estado === 'terminado' ? 'Este lote fue cerrado.' : 'Un encargado liberó o cambió el estado de este lote.';
     S.work = null; saveWork(); leaveWork(); toast(msg, 'err'); go(isAdmin() ? 'admin' : 'home'); return false;
   },
   update(){
-    if (this.pending) { if (workCtx() && S.catalog) this.render(); return; }
+    if (this.pending) { const pc = workCtx(); if (pc && S.catalog && !this.syncing(pc)) this.render(); return; }
     const c = workCtx(); if (!c) { if (S.lots.length) { S.work = null; saveWork(); go('home'); } return; }
     if (!this.check(c)) return;
     this.head(); STEPS[S.work.paso].update?.();
@@ -2029,7 +2179,7 @@ STEPS[2] = {
     el.innerHTML = `<div class="dock">
       <div class="rolebar"><span class="rb-label">Registrando el conteo de</span><div class="seg role-seg" id="role-seg"></div></div>
       <div class="scanbar">
-        <div class="scan-input">${IC.scan}<input id="scan-in" class="inp" placeholder="Escanea o escribe código / descripción" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-label="Escanear o buscar producto"><button class="icon-btn" data-act="clearScan" aria-label="Limpiar búsqueda">${IC.x}</button></div>
+        <div class="scan-input">${IC.scan}<input id="scan-in" class="inp" placeholder="Código o descripción" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" aria-label="Escanear o buscar producto"><button class="icon-btn" data-act="clearScan" aria-label="Limpiar búsqueda">${IC.x}</button></div>
         <button class="btn primary" data-act="camera" title="Escanear con la cámara">${IC.camera}<span>Cámara</span></button>
         <label class="btn" for="photo-in" title="Leer código desde una foto">${IC.image}<span>Foto</span></label><input type="file" id="photo-in" accept="image/*" capture="environment" hidden>
       </div>
@@ -2714,6 +2864,15 @@ document.addEventListener('click', e => {
   e.preventDefault();
   Promise.resolve().then(() => f(t, e)).catch(err => { console.error(err); toast(err.message || String(err), 'err'); });
 });
+
+function labelTables(){
+  for (const tb of document.querySelectorAll('table.tbl')) {
+    const hs = [...tb.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    for (const tr of tb.querySelectorAll('tbody tr:not([data-lb])')) { tr.dataset.lb = '1'; [...tr.children].forEach((td, i) => { td.dataset.l = hs[i] || ''; }); }
+  }
+}
+let _lt = 0;
+new MutationObserver(() => { if (!_lt) _lt = requestAnimationFrame(() => { _lt = 0; labelTables(); }); }).observe(document.body, { childList:true, subtree:true });
 
 boot().catch(e => { console.error(e); $('#app').innerHTML = `<main class="page"><div class="banner">No se pudo iniciar la aplicación: ${esc(e.message)}</div></main>`; });
 </script>
