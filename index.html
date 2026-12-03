@@ -1119,6 +1119,15 @@ button,a,input,select,textarea,label,summary,.tile,.lot-card,.prow,.stat,.res{to
 .fin-total b{font-size:34px;font-weight:800;line-height:1.05;color:var(--ink)}
 .fin-total span{font-size:13px;color:var(--ink-2)}
 @media (max-width:560px){.lt-tag{min-width:72px;padding:10px 12px}.lt-tag b{font-size:24px}.lt-main{padding:10px 14px}.lt-main b{font-size:30px}}
+
+/* conciliación: la confirmación se marca en verde al instante */
+.agree label{transition:none}
+.agree label:has(input:checked){border-color:var(--done-dot);background:var(--done-soft)}
+.agree input{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:0;border:2px solid var(--line-2);border-radius:6px;background:var(--surface);display:grid;place-items:center;cursor:pointer}
+.agree input:checked{background:var(--done-dot);border-color:var(--done-dot)}
+.agree input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.agree input:focus{outline:none}
+.agree input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1153,7 +1162,7 @@ const DEMO_ROWS = [["CODIGO","FAMILIA","NOMBRE","MARCA","U/M","SALDO E1","SALDO 
 const ZXING_URL = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 const FB_VER = '10.12.2';
-const APP_BUILD = '202612030222';
+const APP_BUILD = '202612030234';
 const buildLabel = () => /^\d{12}$/.test(APP_BUILD) ? `${APP_BUILD.slice(6, 8)}-${APP_BUILD.slice(4, 6)}-${APP_BUILD.slice(0, 4)} ${APP_BUILD.slice(8, 10)}:${APP_BUILD.slice(10, 12)}` : 'desarrollo';
 const BODEGAS = ['E1', 'E2'];
 const EST = { libre:{l:'Libre',c:'free'}, en_curso:{l:'En curso',c:'live'}, terminado:{l:'Terminado',c:'done'}, no_inventariado:{l:'No inventariado',c:'skip'} };
@@ -1377,6 +1386,7 @@ class LocalBackend {
   async update(coll, id, patch){ const c = (this.db[coll] ||= {}); c[id] = { ...(c[id] || {}), ...clean(patch) }; this.persist(new Set([coll])); }
   async remove(coll, id){ if (this.db[coll]) delete this.db[coll][id]; this.persist(new Set([coll])); }
   async batch(ops){ const cs = new Set(); for (const o of ops) { cs.add(o.coll); if (o.del) { if (this.db[o.coll]) delete this.db[o.coll][o.id]; } else (this.db[o.coll] ||= {})[o.id] = o.merge ? { ...(this.db[o.coll]?.[o.id] || {}), ...clean(o.data) } : clean(o.data); } this.persist(cs); }
+  async patch(coll, id, fields){ this.db = LS.get(this.key, {}); const d = this.db[coll]?.[id]; if (!d) throw new Error('El registro ya no existe.'); for (const [k, v] of Object.entries(fields)) setPath(d, k, v === null || v === undefined ? null : JSON.parse(JSON.stringify(v))); if (coll === 'lots') d.rev = (d.rev || 0) + 1; this.persist(new Set([coll])); }
   async tx(coll, id, fn){ this.db = LS.get(this.key, {}); const cur = await this.get(coll, id); const next = fn(cur); if (next && coll === 'lots') next.rev = (cur?.rev || 0) + 1; (this.db[coll] ||= {})[id] = clean(next); this.persist(new Set([coll])); return next; }
   wipe(){ this.db = {}; LS.del(this.key); this.persist(new Set(Object.keys(this.db))); }
 }
@@ -1401,6 +1411,8 @@ class FirebaseBackend {
   async update(coll, id, patch){ await this.ref(coll).doc(id).set(clean(patch), { merge: true }); }
   async remove(coll, id){ await this.ref(coll).doc(id).delete(); }
   async batch(ops){ for (let i = 0; i < ops.length; i += 400) { const b = this.fs.batch(); for (const o of ops.slice(i, i + 400)) { const r = this.ref(o.coll).doc(o.id); o.del ? b.delete(r) : o.merge ? b.set(r, clean(o.data), { merge:true }) : b.set(r, clean(o.data)); } await b.commit(); } }
+  /* actualiza solo esos campos: se ve al instante en este equipo (también sin señal) y se envía a la nube después */
+  async patch(coll, id, fields){ const FP = firebase.firestore.FieldPath, args = []; for (const [k, v] of Object.entries(fields)) args.push(new FP(...k.split('.')), v === null || v === undefined ? null : JSON.parse(JSON.stringify(v))); if (coll === 'lots') args.push('rev', firebase.firestore.FieldValue.increment(1)); await this.ref(coll).doc(id).update(...args); }
   async tx(coll, id, fn){ const r = this.ref(coll).doc(id); const next = await this.fs.runTransaction(async t => { const d = await t.get(r); const cur = d.exists ? { ...d.data(), id } : null; const nx = fn(cur); if (nx && coll === 'lots') nx.rev = (cur?.rev || 0) + 1; t.set(r, clean(nx)); return nx; }); try { this.onTx?.(coll, id, next); } catch {} return next; }
 }
 
@@ -1412,11 +1424,19 @@ const S = {
   user:null, users:[], usersReady:false, invs:[], invsSig:'', invId:null, inv:null,
   lots:[], counts:[], presence:[], catalog:null, catalogList:[], catalogFor:null,
   ubic: UBIC_DEFAULT, view:null, tab: LS.get('invlote.tab', 'live'), work:null,
-  lotFilter:'todos', lotBod:'E1', lotQuery:'', pfilter:'todos', repMode:'lote', repQuery:'', repOnlyDiff:false, repUncounted:false,
+  lotFilter:'todos', lotQuery:'', pfilter:'todos', repMode:'lote', repQuery:'', repOnlyDiff:false, repUncounted:false,
   quick:false, allCat:false, online: navigator.onLine, pins: new Map()
 };
 /* Firestore puede entregar, justo después de una transacción propia, una lista con la versión anterior del lote
    (por ejemplo cuando otra persona toma otro lote en ese momento). Esa copia vieja no debe deshacer lo que ya se ve. */
+function setPath(o, path, v){ const ks = path.split('.'); let x = o; for (const k of ks.slice(0, -1)) x = x[k] && typeof x[k] === 'object' ? x[k] : (x[k] = {}); x[ks.at(-1)] = v; }
+function patchLot(lotId, fields){
+  const l = lotById(lotId); if (!l) return;
+  const nl = structuredClone(l); for (const [k, v] of Object.entries(fields)) setPath(nl, k, v === undefined ? null : structuredClone(v)); nl.rev = (l.rev || 0) + 1;
+  S.pins.set(lotId, { doc: nl, rev: nl.rev, exp: now() + 20000 });
+  S.lots = S.lots.map(x => x.id === lotId ? nl : x); scheduleUpdate();
+  S.be.patch('lots', lotId, fields).catch(e => toast('No se pudo guardar en la nube: ' + e.message, 'err'));
+}
 function withPins(list){
   if (S.pins.size) list = list.map(l => { const p = S.pins.get(l.id); if (!p) return l; if ((l.rev || 0) >= p.rev || now() > p.exp) { S.pins.delete(l.id); return l; } return p.doc; });
   return list.sort((a, b) => a.numero - b.numero);
@@ -1852,8 +1872,8 @@ function lotOverall(lot, bods){
   return st;
 }
 /* bodegas que se miran en la lista de lotes. Se cuenta casi todo en E1: el mapa colorea por una sola bodega */
-function mapBod(){ return S.lotBod === 'E2' ? 'E2' : 'E1'; }
-function lotBods(){ return lotView() === 'map' ? [mapBod()] : S.lotBod === 'todas' ? BODEGAS : [S.lotBod]; }
+function mapBod(){ return 'E1'; }
+function lotBods(){ return ['E1']; }
 function lotMatches(lot){
   const bods = lotBods();
   if (S.lotFilter !== 'todos' && !lotOverall(lot, bods).includes(S.lotFilter)) return false;
@@ -1870,8 +1890,7 @@ function legendHTML(){
   const items = [['todos', 'Todos', S.lots.length, 'var(--accent)'], ...Object.entries(EST).map(([k, e]) => [k, e.l, cnt(k), `var(--${e.c}-dot)`])];
   const views = [...(S.view === 'admin' && S.tab === 'lots' ? [['table', 'Tabla', IC.table]] : []), ['cards', 'Tarjetas', IC.grid], ['map', 'Mapa', IC.map]];
   return `<div class="stats" role="group" aria-label="Filtrar por estado">${items.map(([k, l, n, c]) => `<button class="stat ${f === k ? 'on' : ''}" data-act="lotfilter" data-f="${k}" aria-pressed="${f === k}"><span class="sv">${n}</span><span class="sl"><span class="sq" style="background:${c}"></span>${l}</span></button>`).join('')}</div>
-    <div class="legend-r"><div class="seg fill" role="group" aria-label="Bodega">${(v === 'map' ? BODEGAS : [...BODEGAS, 'todas']).map(b => { const on = v === 'map' ? mapBod() === b : S.lotBod === b; return `<button class="${on ? 'on' : ''}" data-act="lotbod" data-b="${b}" aria-pressed="${on}">${b === 'todas' ? 'Ambas' : 'Bodega ' + b}</button>`; }).join('')}</div><span class="vsep"></span>
-    <div class="seg vseg" role="group" aria-label="Vista de lotes">${views.map(([k, l]) => `<button class="${v === k ? 'on' : ''}" data-act="lotview" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div></div>`;
+    <div class="legend-r"><div class="seg vseg" role="group" aria-label="Vista de lotes">${views.map(([k, l]) => `<button class="${v === k ? 'on' : ''}" data-act="lotview" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div></div>`;
 }
 function lotCardHTML(lot){
   const ts = BODEGAS.map(b => [b, toma(lot, b)]);
@@ -2459,7 +2478,7 @@ STEPS[3] = {
       </div>`;
     $$('.concil-in', el).forEach(i => i.addEventListener('input', () => { this.draft[i.dataset.c] = i.value; this.dirty(); }));
     $$('[data-pick]', el).forEach(b => b.onclick = () => { const i = $(`.concil-in[data-c="${CSS.escape(b.dataset.pick)}"]`, el); i.value = b.dataset.v; this.draft[b.dataset.pick] = b.dataset.v; this.dirty(); });
-    const agree = () => this.saveAgree($('#ag-a', el).checked, $('#ag-b', el).checked);
+    const agree = e => { e.target.closest('label').classList.toggle('on', e.target.checked); this.saveAgree($('#ag-a', el).checked, $('#ag-b', el).checked); };
     $('#ag-a', el).onchange = agree; $('#ag-b', el).onchange = agree;
   },
   dirty(){ clearTimeout(this._t); this._t = setTimeout(() => this.commit(false), 700); },
@@ -2478,13 +2497,13 @@ STEPS[3] = {
       const sig = concilSig(aggCounts(lot.id, w.bodega));
       if (!(t.acuerdo?.auditor && t.acuerdo?.bodega && t.acuerdo.sig === sig)) { toast('Auditoría y bodega deben confirmar que están de acuerdo.', 'err'); return false; }
     }
-    await S.be.tx('lots', lot.id, cur => { const l = structuredClone(cur); const tt = l.tomas[w.bodega]; if (tt) tt.conciliacion = out; return l; }).catch(e => toast(e.message, 'err'));
+    if (JSON.stringify(out) !== JSON.stringify(t.conciliacion || {})) patchLot(lot.id, { [`tomas.${w.bodega}.conciliacion`]: out });
     return true;
   },
-  async saveAgree(a, b){
-    const { w, lot } = workCtx(); const sig = concilSig(aggCounts(lot.id, w.bodega));
-    await this.commit(false);
-    await S.be.tx('lots', lot.id, cur => { const l = structuredClone(cur); const tt = l.tomas[w.bodega]; if (tt) tt.acuerdo = (a || b) ? { auditor:a, bodega:b, sig, ts:now(), por:S.user.nombre } : null; return l; });
+  saveAgree(a, b){
+    const { w, lot } = workCtx(); const sig = concilSig(aggCounts(lot.id, w.bodega)); const { out } = this.final();
+    clearTimeout(this._t);
+    patchLot(lot.id, { [`tomas.${w.bodega}.conciliacion`]: out, [`tomas.${w.bodega}.acuerdo`]: (a || b) ? { auditor:a, bodega:b, sig, ts:now(), por:S.user.nombre } : null });
   }
 };
 
@@ -2906,7 +2925,6 @@ const ACT = {
   toHome: () => { if (S.work?.paso === 3) STEPS[3].commit(false); if (S.work?.paso === 4) STEPS[4].saveDraft(); leaveWork(); go(isAdmin() ? 'admin' : 'home'); },
   lot: el => (S.view === 'admin' ? openLotAdmin : openTakeLot)(el.dataset.lot),
   lotfilter: el => { S.lotFilter = el.dataset.f; scheduleUpdate(); },
-  lotbod: el => { S.lotBod = el.dataset.b; scheduleUpdate(); },
   lotview: el => { if (S.view === 'admin' && S.tab === 'lots') S.lotsTabView = el.dataset.v; else { S.lotView = el.dataset.v; LS.set('invlote.view', S.lotView); } scheduleUpdate(); },
   resume: el => { const lot = lotById(el.dataset.lot); const prev = LS.get(workKey(), null); S.work = prev && prev.lotId === lot.id && prev.bodega === el.dataset.b ? prev : { invId:S.invId, lotId:lot.id, bodega:el.dataset.b, paso:2, max:2, rol:'auditor' }; saveWork(); go('work'); },
   step: el => goStep(+el.dataset.s),

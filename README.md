@@ -98,8 +98,8 @@ lote 03") para evitar contarlo dos veces. Si de verdad está en dos lugares, se 
 Los lotes se pueden ver como **tarjetas** (con el estado de E1 y E2, quién cuenta y cuántos
 productos lleva) o como **mapa**: una casilla por lote con su número, coloreada según su estado
 en la bodega E1 (gris libre, azul en curso, verde terminado, rojo no inventariado). Como casi todo
-se cuenta en E1, la lista parte en E1; el botón *Bodega E2* muestra el estado de E2. Con más de
-40 lotes la app abre el mapa por defecto.
+se cuenta en E1, los contadores de estado y el mapa miran E1; el estado de E2 se ve en las tarjetas
+y al abrir el lote. Con más de 40 lotes la app abre el mapa por defecto.
 
 La **sección de bodega** de cada lote se calcula sola con las ubicaciones de los productos
 contados en él. El encargado también puede escribirla a mano (por ejemplo "Rack 1 a 3")
@@ -124,7 +124,8 @@ solo al cerrar el inventario con lotes que nadie tomó). Un lote en curso puede 
    dos registros por separado en el mismo dispositivo. *Escaneo rápido* suma 1 por lectura.
 4. **Conciliación:** compara ambos conteos, se resuelve cada diferencia con la cantidad
    acordada y **ambas partes confirman** que están de acuerdo (si los conteos cambian después,
-   se pide confirmar de nuevo).
+   se pide confirmar de nuevo). La confirmación se marca en verde al instante y se guarda en la
+   nube en segundo plano, también sin señal.
 5. **Informe:** datos del lote, hora de inicio y término, la **cantidad total contada** del lote
    (suma de las cantidades acordadas de todos sus productos: es el número que se anota en el papel
    del lote), productos contados (auditoría, bodega, acordado, sistema, diferencia) y conclusiones.
