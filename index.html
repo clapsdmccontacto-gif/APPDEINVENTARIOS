@@ -1082,6 +1082,43 @@ button,a,input,select,textarea,label,summary,.tile,.lot-card,.prow,.stat,.res{to
   .legend-r .vsep{display:none}
   .legend-r .seg,.legend-r .seg.fill{flex:1 1 100%}
 }
+
+/* mapa de lotes: una casilla = un lote, color según su estado */
+.lot-map .tile{min-height:54px;align-content:center;padding:8px 4px;border-width:1.5px}
+.tile.st-free{background:#FCFBFE;border-color:var(--line);color:var(--ink)}
+.tile.st-live{background:var(--live-soft);border-color:#A9C4F5;color:var(--live)}
+.tile.st-done{background:var(--done-soft);border-color:#9FD6B2;color:var(--done)}
+.tile.st-skip{background:var(--skip-soft);border-color:#F2B8BD;color:var(--skip)}
+.tile.st-free:hover{background:var(--accent-soft);border-color:var(--accent)}
+.tile.st-live:hover{background:#DCE7FF;border-color:var(--live)}
+.tile.st-done:hover{background:#D6F0DF;border-color:var(--done)}
+.tile.st-skip:hover{background:#FFE1E4;border-color:var(--skip)}
+.tile.is-mine{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.map-key .mk-note{margin-left:auto;color:var(--ink-3)}
+@media (max-width:640px){.lot-map{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.lot-map .tile{min-height:46px}.map-key{gap:10px 14px}.map-key .mk-note{margin-left:0;flex-basis:100%}}
+
+/* aviso de versión nueva */
+.upd{position:fixed;z-index:79;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:14px;padding:9px 9px 9px 16px;border-radius:14px;background:#1B1A3D;color:#fff;box-shadow:0 14px 36px rgba(16,24,40,.28);font-size:14px;width:max-content;max-width:calc(100vw - 24px);animation:tin .25s ease-out}
+.upd span{display:inline-flex;align-items:center;gap:9px}
+.upd svg{width:18px;height:18px;flex:none}
+@media (max-width:640px){.upd{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(--bar-h) + 8px)}}
+
+/* cantidad total contada del lote (se anota en el papel del lote) */
+.lot-total{display:flex;align-items:stretch;border:1.5px solid var(--accent);border-radius:var(--r);overflow:hidden;background:var(--accent-soft)}
+.lt-tag{flex:none;display:grid;align-content:center;justify-items:center;gap:2px;padding:12px 18px;background:var(--accent);color:#fff;min-width:92px}
+.lt-tag small{font-size:10.5px;font-weight:700;letter-spacing:.14em;opacity:.8}
+.lt-tag b{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.lt-tag span{font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px;background:rgba(255,255,255,.18);margin-top:3px}
+.lt-main{display:grid;gap:2px;padding:12px 18px;align-content:center;min-width:0}
+.lt-main small{font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-dark)}
+.lt-main b{font-size:38px;font-weight:800;line-height:1.05;color:var(--ink);letter-spacing:-.02em}
+.lt-main span{font-size:13px;color:var(--ink-2)}
+.lt-main em{font-style:normal;color:#9A5B00;font-weight:600}
+.fin-total{display:grid;gap:2px;margin:0 0 14px;padding:12px 16px;border-radius:12px;background:var(--accent-soft);border:1.5px solid var(--accent)}
+.fin-total small{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-dark)}
+.fin-total b{font-size:34px;font-weight:800;line-height:1.05;color:var(--ink)}
+.fin-total span{font-size:13px;color:var(--ink-2)}
+@media (max-width:560px){.lt-tag{min-width:72px;padding:10px 12px}.lt-tag b{font-size:24px}.lt-main{padding:10px 14px}.lt-main b{font-size:30px}}
 </style>
 </head>
 <body>
@@ -1116,6 +1153,8 @@ const DEMO_ROWS = [["CODIGO","FAMILIA","NOMBRE","MARCA","U/M","SALDO E1","SALDO 
 const ZXING_URL = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 const FB_VER = '10.12.2';
+const APP_BUILD = '202612030222';
+const buildLabel = () => /^\d{12}$/.test(APP_BUILD) ? `${APP_BUILD.slice(6, 8)}-${APP_BUILD.slice(4, 6)}-${APP_BUILD.slice(0, 4)} ${APP_BUILD.slice(8, 10)}:${APP_BUILD.slice(10, 12)}` : 'desarrollo';
 const BODEGAS = ['E1', 'E2'];
 const EST = { libre:{l:'Libre',c:'free'}, en_curso:{l:'En curso',c:'live'}, terminado:{l:'Terminado',c:'done'}, no_inventariado:{l:'No inventariado',c:'skip'} };
 const ROL = { auditor:'Auditoría', bodega:'Bodega' };
@@ -1337,8 +1376,8 @@ class LocalBackend {
   async set(coll, id, data){ (this.db[coll] ||= {})[id] = clean(data); this.persist(new Set([coll])); }
   async update(coll, id, patch){ const c = (this.db[coll] ||= {}); c[id] = { ...(c[id] || {}), ...clean(patch) }; this.persist(new Set([coll])); }
   async remove(coll, id){ if (this.db[coll]) delete this.db[coll][id]; this.persist(new Set([coll])); }
-  async batch(ops){ const cs = new Set(); for (const o of ops) { cs.add(o.coll); if (o.del) { if (this.db[o.coll]) delete this.db[o.coll][o.id]; } else (this.db[o.coll] ||= {})[o.id] = clean(o.data); } this.persist(cs); }
-  async tx(coll, id, fn){ this.db = LS.get(this.key, {}); const cur = await this.get(coll, id); const next = fn(cur); (this.db[coll] ||= {})[id] = clean(next); this.persist(new Set([coll])); return next; }
+  async batch(ops){ const cs = new Set(); for (const o of ops) { cs.add(o.coll); if (o.del) { if (this.db[o.coll]) delete this.db[o.coll][o.id]; } else (this.db[o.coll] ||= {})[o.id] = o.merge ? { ...(this.db[o.coll]?.[o.id] || {}), ...clean(o.data) } : clean(o.data); } this.persist(cs); }
+  async tx(coll, id, fn){ this.db = LS.get(this.key, {}); const cur = await this.get(coll, id); const next = fn(cur); if (next && coll === 'lots') next.rev = (cur?.rev || 0) + 1; (this.db[coll] ||= {})[id] = clean(next); this.persist(new Set([coll])); return next; }
   wipe(){ this.db = {}; LS.del(this.key); this.persist(new Set(Object.keys(this.db))); }
 }
 class FirebaseBackend {
@@ -1361,8 +1400,8 @@ class FirebaseBackend {
   async set(coll, id, data){ await this.ref(coll).doc(id).set(clean(data)); }
   async update(coll, id, patch){ await this.ref(coll).doc(id).set(clean(patch), { merge: true }); }
   async remove(coll, id){ await this.ref(coll).doc(id).delete(); }
-  async batch(ops){ for (let i = 0; i < ops.length; i += 400) { const b = this.fs.batch(); for (const o of ops.slice(i, i + 400)) { const r = this.ref(o.coll).doc(o.id); o.del ? b.delete(r) : b.set(r, clean(o.data)); } await b.commit(); } }
-  async tx(coll, id, fn){ const r = this.ref(coll).doc(id); const next = await this.fs.runTransaction(async t => { const d = await t.get(r); const nx = fn(d.exists ? { ...d.data(), id } : null); t.set(r, clean(nx)); return nx; }); try { this.onTx?.(coll, id, next); } catch {} return next; }
+  async batch(ops){ for (let i = 0; i < ops.length; i += 400) { const b = this.fs.batch(); for (const o of ops.slice(i, i + 400)) { const r = this.ref(o.coll).doc(o.id); o.del ? b.delete(r) : o.merge ? b.set(r, clean(o.data), { merge:true }) : b.set(r, clean(o.data)); } await b.commit(); } }
+  async tx(coll, id, fn){ const r = this.ref(coll).doc(id); const next = await this.fs.runTransaction(async t => { const d = await t.get(r); const cur = d.exists ? { ...d.data(), id } : null; const nx = fn(cur); if (nx && coll === 'lots') nx.rev = (cur?.rev || 0) + 1; t.set(r, clean(nx)); return nx; }); try { this.onTx?.(coll, id, next); } catch {} return next; }
 }
 
 /* ====================================================================
@@ -1373,9 +1412,15 @@ const S = {
   user:null, users:[], usersReady:false, invs:[], invsSig:'', invId:null, inv:null,
   lots:[], counts:[], presence:[], catalog:null, catalogList:[], catalogFor:null,
   ubic: UBIC_DEFAULT, view:null, tab: LS.get('invlote.tab', 'live'), work:null,
-  lotFilter:'todos', lotBod:'todas', lotQuery:'', pfilter:'todos', repMode:'lote', repQuery:'', repOnlyDiff:false, repUncounted:false,
-  quick:false, allCat:false, online: navigator.onLine
+  lotFilter:'todos', lotBod:'E1', lotQuery:'', pfilter:'todos', repMode:'lote', repQuery:'', repOnlyDiff:false, repUncounted:false,
+  quick:false, allCat:false, online: navigator.onLine, pins: new Map()
 };
+/* Firestore puede entregar, justo después de una transacción propia, una lista con la versión anterior del lote
+   (por ejemplo cuando otra persona toma otro lote en ese momento). Esa copia vieja no debe deshacer lo que ya se ve. */
+function withPins(list){
+  if (S.pins.size) list = list.map(l => { const p = S.pins.get(l.id); if (!p) return l; if ((l.rev || 0) >= p.rev || now() > p.exp) { S.pins.delete(l.id); return l; } return p.doc; });
+  return list.sort((a, b) => a.numero - b.numero);
+}
 const subs = {};
 function sub(key, coll, where, cb){ subs[key]?.(); subs[key] = S.be.watch(coll, where, cb); }
 function unsub(key){ subs[key]?.(); delete subs[key]; }
@@ -1417,8 +1462,29 @@ let _ci = null, _ciSrc = null;
 function countIdx(){
   if (_ciSrc === S.counts) return _ci;
   const m = new Map();
-  for (const c of S.counts) { let o = m.get(c.lotId); if (!o) { o = { all:new Set(), E1:new Set(), E2:new Set(), last:0 }; m.set(c.lotId, o); } o.all.add(c.codigo); (o[c.bodega] ||= new Set()).add(c.codigo); if (c.ts > o.last) o.last = c.ts; }
+  for (const c of S.counts) { let o = m.get(c.lotId); if (!o) { o = { all:new Set(), E1:new Set(), E2:new Set(), last:0, q:{} }; m.set(c.lotId, o); } o.all.add(c.codigo); (o[c.bodega] ||= new Set()).add(c.codigo); if (c.ts > o.last) o.last = c.ts;
+    const qb = (o.q[c.bodega] ||= new Map()); const r = qb.get(c.codigo) || { a:null, b:null }; if (c.rol === 'bodega') r.b = round((r.b || 0) + Number(c.qty)); else r.a = round((r.a || 0) + Number(c.qty)); qb.set(c.codigo, r); }
   _ci = m; _ciSrc = S.counts; return m;
+}
+/* cantidad total contada del lote en una bodega (lo que se anota en el papel del lote):
+   suma de la cantidad acordada de cada producto; si aún no se concilia, la de auditoría (o la de bodega si es la única) */
+function lotTotal(lot, b){
+  const qb = countIdx().get(lot.id)?.q?.[b]; let tot = 0, n = 0, prov = false;
+  if (!qb) return { tot, n, prov };
+  const con = toma(lot, b).conciliacion || {};
+  for (const [c, r] of qb) {
+    const agreed = con[c] !== undefined && con[c] !== null;
+    const v = agreed ? Number(con[c]) : (r.a ?? r.b);
+    if (!agreed && !(r.a !== null && r.b !== null && r.a === r.b)) prov = true;
+    if (v !== null && v !== undefined && !isNaN(v)) { tot += v; n++; }
+  }
+  return { tot: round(tot), n, prov };
+}
+function lotTotalHTML(lot, b){
+  const { tot, n, prov } = lotTotal(lot, b);
+  return `<div class="lot-total"><div class="lt-tag"><small>LOTE</small><b>${pad(lot.numero)}</b><span>${b}</span></div>
+    <div class="lt-main"><small>Cantidad total contada</small><b class="num">${fmtN(tot)}</b>
+    <span>${n ? `Suma de ${n} ${n === 1 ? 'producto' : 'productos'}${prov ? ' · <em>provisional: hay productos sin cantidad acordada</em>' : ''}. Es el total que se anota en el papel del lote.` : 'Todavía no hay productos contados en este lote.'}</span></div></div>`;
 }
 function lotCodes(lot, b){ const o = countIdx().get(lot.id); if (!o) return []; return [...(b ? (o[b] || []) : o.all)]; }
 function lotSection(lot){ if (lot.seccion) return lot.seccion; const cs = lotCodes(lot); return cs.length ? sectionOf(cs) : 'Sección por definir'; }
@@ -1434,7 +1500,7 @@ async function boot(){
     catch (e) { console.error(e); S.connErr = 'No se pudo conectar a la nube (' + (e.message || e) + '). Se está usando el modo local de este navegador.'; S.be = new LocalBackend(); }
   } else S.be = new LocalBackend();
   if (S.be.kind === 'local') await seedDemoIfEmpty();
-  S.be.onTx = (coll, id, doc) => { if (coll !== 'lots' || !doc || doc.invId !== S.invId) return; const k = S.lots.findIndex(l => l.id === id); const nd = { ...structuredClone(doc), id }; S.lots = k >= 0 ? S.lots.map((l, x) => x === k ? nd : l) : [...S.lots, nd].sort((a, b) => a.numero - b.numero); scheduleUpdate(); };
+  S.be.onTx = (coll, id, doc) => { if (coll !== 'lots' || !doc || doc.invId !== S.invId) return; const nd = { ...structuredClone(doc), id }; S.pins.set(id, { doc: nd, rev: nd.rev || 0, exp: now() + 20000 }); const k = S.lots.findIndex(l => l.id === id); S.lots = (k >= 0 ? S.lots.map((l, x) => x === k ? nd : l) : [...S.lots, nd]).sort((a, b) => a.numero - b.numero); scheduleUpdate(); };
   sub('users', 'users', null, list => { S.users = list; const first = !S.usersReady; S.usersReady = true; onUsers(first); });
   sub('invs', 'inventories', null, list => { S.invs = list.sort((a, b) => (b.creado || 0) - (a.creado || 0)); onInvs(); });
   sub('settings', 'settings', null, list => { const u = list.find(d => d.id === 'ubicaciones'); if (u?.map) S.ubic = u; paintUbicList(); scheduleUpdate(); });
@@ -1476,11 +1542,11 @@ async function selectInv(id){
   if (id && id === S.invId && (S.catalogFor === id || S.loadingInv === id)) return;
   if (!id && !S.invId) return;
   S.invId = id; S.inv = S.invs.find(i => i.id === id) || null;
-  S.lots = []; S.counts = []; S.presence = []; S.catalog = null; S.catalogList = []; S.catalogFor = null;
+  S.lots = []; S.pins.clear(); S.counts = []; S.presence = []; S.catalog = null; S.catalogList = []; S.catalogFor = null;
   ['lots', 'counts', 'presence'].forEach(unsub);
   if (!id) { scheduleUpdate(); return; }
   LS.set('invlote.inv', id);
-  sub('lots', 'lots', ['invId', id], l => { S.lots = l.sort((a, b) => a.numero - b.numero); scheduleUpdate(); });
+  sub('lots', 'lots', ['invId', id], l => { S.lots = withPins(l); scheduleUpdate(); });
   sub('counts', 'counts', ['invId', id], l => { S.counts = l.sort((a, b) => a.ts - b.ts); scheduleUpdate(); });
   sub('presence', 'presence', ['invId', id], l => { S.presence = l; scheduleUpdate(); });
   S.loadingInv = id;
@@ -1785,8 +1851,11 @@ function lotOverall(lot, bods){
   const st = bods.map(b => toma(lot, b).estado);
   return st;
 }
+/* bodegas que se miran en la lista de lotes. Se cuenta casi todo en E1: el mapa colorea por una sola bodega */
+function mapBod(){ return S.lotBod === 'E2' ? 'E2' : 'E1'; }
+function lotBods(){ return lotView() === 'map' ? [mapBod()] : S.lotBod === 'todas' ? BODEGAS : [S.lotBod]; }
 function lotMatches(lot){
-  const bods = S.lotBod === 'todas' ? BODEGAS : [S.lotBod];
+  const bods = lotBods();
   if (S.lotFilter !== 'todos' && !lotOverall(lot, bods).includes(S.lotFilter)) return false;
   const q = norm(S.lotQuery);
   if (!q) return true;
@@ -1795,13 +1864,13 @@ function lotMatches(lot){
 }
 function lotView(){ if (S.view === 'admin' && S.tab === 'lots') return S.lotsTabView || 'table'; const v = S.lotView || LS.get('invlote.view', null); return v === 'map' || v === 'cards' ? v : (S.lots.length > 40 ? 'map' : 'cards'); }
 function legendHTML(){
-  const bods = S.lotBod === 'todas' ? BODEGAS : [S.lotBod];
+  const bods = lotBods();
   const cnt = st => S.lots.filter(l => lotOverall(l, bods).includes(st)).length;
   const f = S.lotFilter, v = lotView();
   const items = [['todos', 'Todos', S.lots.length, 'var(--accent)'], ...Object.entries(EST).map(([k, e]) => [k, e.l, cnt(k), `var(--${e.c}-dot)`])];
   const views = [...(S.view === 'admin' && S.tab === 'lots' ? [['table', 'Tabla', IC.table]] : []), ['cards', 'Tarjetas', IC.grid], ['map', 'Mapa', IC.map]];
   return `<div class="stats" role="group" aria-label="Filtrar por estado">${items.map(([k, l, n, c]) => `<button class="stat ${f === k ? 'on' : ''}" data-act="lotfilter" data-f="${k}" aria-pressed="${f === k}"><span class="sv">${n}</span><span class="sl"><span class="sq" style="background:${c}"></span>${l}</span></button>`).join('')}</div>
-    <div class="legend-r"><div class="seg fill" role="group" aria-label="Bodega">${['todas', ...BODEGAS].map(b => `<button class="${S.lotBod === b ? 'on' : ''}" data-act="lotbod" data-b="${b}">${b === 'todas' ? 'E1 + E2' : b}</button>`).join('')}</div><span class="vsep"></span>
+    <div class="legend-r"><div class="seg fill" role="group" aria-label="Bodega">${(v === 'map' ? BODEGAS : [...BODEGAS, 'todas']).map(b => { const on = v === 'map' ? mapBod() === b : S.lotBod === b; return `<button class="${on ? 'on' : ''}" data-act="lotbod" data-b="${b}" aria-pressed="${on}">${b === 'todas' ? 'Ambas' : 'Bodega ' + b}</button>`; }).join('')}</div><span class="vsep"></span>
     <div class="seg vseg" role="group" aria-label="Vista de lotes">${views.map(([k, l]) => `<button class="${v === k ? 'on' : ''}" data-act="lotview" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div></div>`;
 }
 function lotCardHTML(lot){
@@ -1817,21 +1886,22 @@ function lotCardHTML(lot){
       const who = t.estado === 'en_curso' ? `${t.auditorNombre || ''}${(t.participantes?.length || 0) > 1 ? ` +${t.participantes.length - 1}` : ''}` : t.estado === 'terminado' ? `${fmtT(t.termino)} · ${t.auditorNombre || ''}` : t.estado === 'libre' ? 'Disponible' : 'Cerrado';
       return `<div class="lc-slot ${EST[t.estado].c}"><span class="sb">${b}</span><span class="ss">${EST[t.estado].l}</span><span class="sw">${esc(who)}</span></div>`;
     }).join('')}</div>
-    <div class="lc-foot"><span><b>${n}</b> ${n === 1 ? 'producto' : 'productos'}</span><span>${o?.last ? 'Último registro ' + fmtT(o.last) : 'Sin registros'}</span></div>
+    <div class="lc-foot"><span><b>${n}</b> ${n === 1 ? 'producto' : 'productos'}${BODEGAS.map(b => [b, lotTotal(lot, b)]).filter(([, x]) => x.n).map(([b, x]) => ` · total ${b} <b>${fmtN(x.tot)}</b>`).join('')}</span><span>${o?.last ? 'Último registro ' + fmtT(o.last) : 'Sin registros'}</span></div>
   </button>`;
 }
 function lotTileHTML(lot){
-  const mine = BODEGAS.some(b => toma(lot, b).estado === 'en_curso' && isPart(toma(lot, b)));
-  const sl = b => { const t = toma(lot, b); return `<i class="${EST[t.estado].c}">${b}</i>`; };
-  const tip = BODEGAS.map(b => { const t = toma(lot, b); return `${b}: ${EST[t.estado].l}${t.auditorNombre && t.estado !== 'libre' ? ' (' + t.auditorNombre + ')' : ''}`; }).join(' · ');
-  return `<button class="tile ${mine ? 'is-mine' : ''}" data-act="lot" data-lot="${esc(lot.id)}" title="${esc(lotLabel(lot) + ' · ' + tip)}" aria-label="${esc(lotLabel(lot) + ' · ' + tip)}"><b>${pad(lot.numero)}</b><span class="ch">${sl('E1')}${sl('E2')}</span></button>`;
+  const b = mapBod(), t = toma(lot, b), e = EST[t.estado];
+  const mine = BODEGAS.some(x => toma(lot, x).estado === 'en_curso' && isPart(toma(lot, x)));
+  const who = t.estado !== 'libre' && t.auditorNombre ? ` · ${t.auditorNombre}` : '';
+  const lt = lotTotal(lot, b); const tip = `${lotLabel(lot)} · ${b}: ${e.l}${who}${lt.n ? ` · total ${fmtN(lt.tot)}` : ''}`;
+  return `<button class="tile st-${e.c} ${mine ? 'is-mine' : ''}" data-act="lot" data-lot="${esc(lot.id)}" title="${esc(tip)}" aria-label="${esc(tip)}"><b>${pad(lot.numero)}</b></button>`;
 }
 function gridHTML(){
   if (!S.invId) return '';
   if (!S.lots.length) return `<div class="panel empty"><div class="spin"></div><span>Cargando lotes…</span></div>`;
   const lots = S.lots.filter(lotMatches);
   if (!lots.length) return `<div class="panel empty">${EMPTY_ART}<b>Ningún lote coincide</b><span>Cambia el filtro o la búsqueda.</span></div>`;
-  if (lotView() === 'map') return `<div style="display:grid;gap:10px"><div class="lot-map">${lots.map(lotTileHTML).join('')}</div><div class="map-key">${Object.values(EST).map(e => `<span><i style="background:var(--${e.c}-dot)"></i>${e.l}</span>`).join('')}<span>Cada casilla muestra el estado de E1 y de E2</span></div></div>`;
+  if (lotView() === 'map') return `<div style="display:grid;gap:10px"><div class="lot-map">${lots.map(lotTileHTML).join('')}</div><div class="map-key">${Object.values(EST).map(e => `<span><i style="background:var(--${e.c}-dot)"></i>${e.l}</span>`).join('')}<span class="mk-note">Color según el estado en la bodega ${mapBod()}</span></div></div>`;
   return `<div class="lot-grid">${lots.map(lotCardHTML).join('')}</div>`;
 }
 
@@ -1864,6 +1934,7 @@ function reportHTML(lot, b){
       <div><dt>Término</dt><dd class="num">${t.termino ? fmtDT(t.termino) : (t.estado === 'en_curso' ? `${fmtDT(now())}<small>Provisional, se fija al terminar</small>` : '—')}</dd></div>
       <div><dt>Acuerdo auditoría / bodega</dt><dd>${t.acuerdo?.auditor && t.acuerdo?.bodega ? `Confirmado<small>${fmtDT(t.acuerdo.ts)}</small>` : 'Pendiente'}</dd></div>
     </dl>
+    ${lotTotalHTML(lot, b)}
     <div class="sumrow">
       <div><small>Productos contados</small><b>${rows.length}</b></div>
       <div><small>Iguales al sistema</small><b>${ok}</b></div>
@@ -1932,7 +2003,7 @@ async function exportAll(){
   const rows = consolidated();
   const cons = [['Código', 'Descripción', 'U/M', 'Lote', 'Sistema E1', 'Contado E1', 'Dif. E1', 'Sistema E2', 'Contado E2', 'Dif. E2', 'Observación'], ...rows.map(r => [r.c, r.it.desc, r.it.um, r.lote ?? '', r.it.e1, r.c1, r.d1, r.it.e2, r.c2, r.d2, (r.p1 || r.p2) ? 'Preliminar (lote sin cerrar o sin conciliar)' : ''])];
   const cnt = [['Fecha', 'Lote', 'Bodega', 'Código', 'Descripción', 'Registrado por', 'Conteo de', 'Cantidad', 'Ubicación', 'Observaciones'], ...S.counts.map(c => { const l = lotById(c.lotId); return [fmtDT(c.ts), l ? l.numero : '', c.bodega, c.codigo, S.catalog.get(c.codigo)?.desc || '', c.userNombre, ROL[c.rol] || c.rol, c.qty, c.ubic, c.obs]; })];
-  const lots = [['Lote', 'Nombre', 'Sección', 'Productos', ...BODEGAS.flatMap(b => [`${b} estado`, `${b} auditor`, `${b} contraparte`, `${b} inicio`, `${b} término`, `${b} conclusiones`])], ...S.lots.map(l => [l.numero, l.nombre, lotSection(l), lotCodes(l).length, ...BODEGAS.flatMap(b => { const t = toma(l, b); return [EST[t.estado].l, t.auditorNombre || '', t.contraparte || '', fmtDT(t.inicio), fmtDT(t.termino), t.conclusiones || '']; })])];
+  const lots = [['Lote', 'Nombre', 'Sección', 'Productos', ...BODEGAS.flatMap(b => [`${b} estado`, `${b} total contado`, `${b} auditor`, `${b} contraparte`, `${b} inicio`, `${b} término`, `${b} conclusiones`])], ...S.lots.map(l => [l.numero, l.nombre, lotSection(l), lotCodes(l).length, ...BODEGAS.flatMap(b => { const t = toma(l, b); const x = lotTotal(l, b); return [EST[t.estado].l, x.n ? x.tot : '', t.auditorNombre || '', t.contraparte || '', fmtDT(t.inicio), fmtDT(t.termino), t.conclusiones || '']; })])];
   await saveWorkbook([['Consolidado', cons, [12, 40, 7, 6, 11, 11, 9, 11, 11, 9, 30]], ['Conteos (auditoría y bodega)', cnt, [17, 6, 7, 12, 40, 18, 11, 10, 28, 30]], ['Lotes', lots, [6, 28, 30, 10]]], `Inventario_${safeName(S.inv?.nombre)}_${new Date().toISOString().slice(0, 10)}.xlsx`);
 }
 
@@ -1960,7 +2031,7 @@ VIEWS.login = {
         <div class="field"><label class="field-label" for="lg-p">PIN</label><div class="inp-ic">${IC.lock}<input class="inp pin" id="lg-p" type="password" inputmode="numeric" autocomplete="current-password" required></div></div>
         <p class="err-text" id="lg-err" hidden></p>
         <button class="btn primary lg" type="submit">Ingresar</button>
-        <div class="foot">${connBadge(true)}<span class="hint">${S.be.kind === 'firebase' ? 'Proyecto: ' + esc(S.cfg.firebase?.projectId || '') : 'Datos en este navegador'}</span></div>
+        <div class="foot">${connBadge(true)}<span class="hint">${S.be.kind === 'firebase' ? 'Proyecto: ' + esc(S.cfg.firebase?.projectId || '') : 'Datos en este navegador'} · versión ${buildLabel()}</span></div>
       </form>
       ${demo ? `<div class="demo-box"><div class="dh">${IC.info}Modo demostración</div><div class="dr"><span>Encargados:</span><code>admin1</code><code>admin2</code></div><div class="dr"><span>Auditores:</span><code>auditor1</code><code>auditor2</code></div><hr><div class="dr"><span style="min-width:0">PIN de todos: <code class="k">1234</code>. Abre otra pestaña con otro usuario para ver el estado en vivo.</span></div></div>` : ''}`);
     const f = $('#login-f');
@@ -2067,7 +2138,7 @@ function openTakeLot(lotId){
 }
 async function takeLot(lotId, b, contraparte){
   let joined = false;
-  await S.be.tx('lots', lotId, cur => {
+  const next = await S.be.tx('lots', lotId, cur => {
     if (!cur) throw new Error('El lote ya no existe.');
     const lot = structuredClone(cur); lot.tomas ||= {};
     const t = lot.tomas[b] || { estado:'libre' };
@@ -2083,7 +2154,8 @@ async function takeLot(lotId, b, contraparte){
     }
     lot.tomas[b] = t; return lot;
   });
-  S.work = { invId:S.invId, lotId, bodega:b, paso:1, max:1, rol:'auditor', since: now() }; saveWork();
+  const prev = LS.get(workKey(), null), same = prev && prev.invId === S.invId && prev.lotId === lotId && prev.bodega === b;
+  S.work = { invId:S.invId, lotId, bodega:b, paso: same ? prev.paso || 1 : 1, max: same ? prev.max || 1 : 1, rol:'auditor', rev: next?.rev || 0, takenAt: now() }; saveWork();
   if (joined) toast('Te uniste al lote como apoyo.', 'ok');
   go('work');
 }
@@ -2102,27 +2174,30 @@ VIEWS.work = {
     if (!S.work) return go('home');
     if (S.invId !== S.work.invId) selectInv(S.work.invId);
     const c = workCtx();
-    if (!c || !S.catalog || this.syncing(c)) {
+    if (!c || !S.catalog || this.stale(c)) {
       this.pending = true;
-      $('#app').innerHTML = topbar() + `<main class="page"><div class="loading"><div class="spin"></div><span>${c && this.syncing(c) ? 'Abriendo el lote…' : 'Cargando lote…'}</span></div></main>`;
-      clearTimeout(this._wt); this._wt = setTimeout(scheduleUpdate, 12500);
+      if (this._pendFor !== S.work) { this._pendFor = S.work; this._pendSince = now(); }
+      const waited = now() - this._pendSince, slow = waited > 15000;
+      $('#app').innerHTML = topbar() + `<main class="page"><div class="loading"><div class="spin"></div><span>${c ? 'Abriendo el lote…' : 'Cargando lote…'}</span>${slow ? `<p class="hint" style="max-width:300px;text-align:center">La conexión está lenta. Puedes esperar aquí o volver a la lista de lotes; lo que tomaste no se pierde.</p><button class="btn ghost" data-act="toHome">${IC.back} Volver a lotes</button>` : ''}</div></main>`;
+      clearTimeout(this._wt); if (!slow) this._wt = setTimeout(() => { if (S.view === 'work' && this.pending) this.render(); }, 15100 - waited);
       return;
     }
+    this._pendFor = null; clearTimeout(this._wt);
     this.pending = false;
     if (!this.check(c)) return;
     $('#app').innerHTML = topbar() + `<main class="page"><div class="ticket" id="work-head"></div><ol class="stepper" id="stepper"></ol><section id="step" style="display:grid;gap:14px"></section></main>`;
     this.head(); STEPS[S.work.paso].render($('#step')); pingPresence();
   },
-  /* recién tomado: la nube puede tardar unos segundos en devolver el lote actualizado */
-  syncing(c){ return !!(S.work?.since && now() - S.work.since < 12000 && !(c.t.estado === 'en_curso' && isPart(c.t))); },
+  /* el lote que se ve todavía es anterior a nuestra toma (versión menor): esperar, no es un cambio real */
+  stale(c){ return !(c.t.estado === 'en_curso' && isPart(c.t)) && (c.lot.rev || 0) < (S.work?.rev || 0); },
   check(c){
-    if (c.t.estado === 'en_curso' && isPart(c.t)) { if (S.work?.since) { delete S.work.since; saveWork(); } return true; }
-    if (this.finishing || this.syncing(c)) return false;
+    if (c.t.estado === 'en_curso' && isPart(c.t)) return true;
+    if (this.finishing || this.stale(c)) return false;
     const msg = c.t.estado === 'terminado' ? 'Este lote fue cerrado.' : 'Un encargado liberó o cambió el estado de este lote.';
     S.work = null; saveWork(); leaveWork(); toast(msg, 'err'); go(isAdmin() ? 'admin' : 'home'); return false;
   },
   update(){
-    if (this.pending) { const pc = workCtx(); if (pc && S.catalog && !this.syncing(pc)) this.render(); return; }
+    if (this.pending) { const pc = workCtx(); if (pc && S.catalog && !this.stale(pc)) this.render(); return; }
     const c = workCtx(); if (!c) { if (S.lots.length) { S.work = null; saveWork(); go('home'); } return; }
     if (!this.check(c)) return;
     this.head(); STEPS[S.work.paso].update?.();
@@ -2135,7 +2210,7 @@ VIEWS.work = {
     $('#work-head').innerHTML = `<span class="t-bod">${w.bodega}</span>
       <div class="t-main"><span class="eyebrow">${esc(S.inv?.nombre || '')}</span><h1>${esc(lotTitle(lot))}</h1>
         <div class="t-people"><span><i style="background:var(--accent)"></i>Auditoría <b>${esc(t.auditorNombre)}</b>${apoyo.length ? ` + ${esc(apoyo.join(', '))}` : ''}</span><span><i style="background:#E39A1E"></i>Bodega <b>${esc(cp)}</b></span><span>${IC.pin}${esc(lotSection(lot))}</span></div></div>
-      <div class="t-count"><b>${counted}</b><span>${counted === 1 ? 'producto' : 'productos'} · ${nRec} ${nRec === 1 ? 'registro' : 'registros'}</span></div>`;
+      <div class="t-count"><b>${counted}</b><span>${counted === 1 ? 'producto' : 'productos'} · total ${fmtN(lotTotal(lot, w.bodega).tot)}</span></div>`;
     $('#stepper').innerHTML = PASOS.map((p, i) => { const n = i + 1; const cls = n === w.paso ? 'cur' : n < w.paso || n <= (w.max || 1) ? 'done' : ''; return `<li class="${cls}"><button data-act="step" data-s="${n}" ${n > (w.max || 1) && n > w.paso ? 'disabled' : ''}><span class="sb"></span><span class="sl"><i>${n < w.paso ? '✓' : n}</i><span>${p}</span></span></button></li>`; }).join('');
   }
 };
@@ -2432,14 +2507,15 @@ async function finishLot(){
   const c = workCtx(); if (!c) return;
   const { w, lot } = c;
   const concl = $('#rep-concl')?.value.trim() || '';
-  if (!(await confirmBox('Terminar lote', `${esc(lotLabel(lot))} · ${w.bodega} quedará <b>cerrado</b>. Solo un encargado podrá reabrirlo para recontar.`, { ok:'Terminar lote' }))) return;
   const { out } = STEPS[3].final();
+  let tot = 0, nT = 0; for (const [c, r] of aggCounts(lot.id, w.bodega)) { const v = toma(lot, w.bodega).conciliacion?.[c] ?? out[c] ?? r.a ?? r.b; if (v !== null && v !== undefined) { tot += Number(v); nT++; } } tot = round(tot);
+  if (!(await confirmBox('Terminar lote', `<span class="fin-total"><small>Cantidad total contada · ${esc(lotLabel(lot))} · ${w.bodega}</small><b class="num">${fmtN(tot)}</b><span>${nT} ${nT === 1 ? 'producto' : 'productos'} · anótala en el papel del lote</span></span>El lote quedará <b>cerrado</b>. Solo un encargado podrá reabrirlo para recontar.`, { ok:'Terminar lote' }))) return;
   VIEWS.work.finishing = true;
   try {
     await S.be.tx('lots', lot.id, cur => { const l = structuredClone(cur); const t = l.tomas[w.bodega]; if (!t || t.estado !== 'en_curso') throw new Error('El lote ya no está en curso.'); Object.assign(t, { estado:'terminado', termino:now(), conclusiones:concl, conciliacion:{ ...out, ...(t.conciliacion || {}) }, cerradoPor:S.user.nombre }); (t.historial ||= []).push({ accion:'terminado', por:S.user.nombre, ts:now() }); return l; });
     LS.del('invlote.concl.' + w.lotId + w.bodega);
     leaveWork(); S.work = null; saveWork();
-    toast(`${lotLabel(lot)} · ${w.bodega} terminado`, 'ok');
+    toast(`${lotLabel(lot)} · ${w.bodega} terminado · total contado ${fmtN(tot)}`, 'ok');
     go(isAdmin() ? 'admin' : 'home');
   } catch (e) { toast(e.message, 'err'); }
   finally { VIEWS.work.finishing = false; }
@@ -2559,7 +2635,7 @@ function openLotAdmin(lotId){
       const t = toma(l, b); const A = aggCounts(l.id, b); const na = [...A.values()].reduce((s, r) => s + r.na, 0), nb = [...A.values()].reduce((s, r) => s + r.nb, 0);
       const acts = { libre:[['noinv', 'Marcar no inventariado', 'btn sm']], en_curso:[['liberar', 'Liberar lote', 'btn sm danger-o'], ['forzar', 'Cerrar como terminado', 'btn sm']], terminado:[['reabrir', 'Reabrir para recontar', 'btn sm primary'], ['reabrir0', 'Reabrir y borrar conteos', 'btn sm danger-o']], no_inventariado:[['libre', 'Volver a libre', 'btn sm']] }[t.estado];
       return `<div class="tblock"><div class="tblock-h"><div style="display:flex;gap:10px;align-items:center"><span class="bcode" style="font-family:var(--f-display);font-weight:800;font-size:18px">${b}</span><span class="pill ${EST[t.estado].c}">${EST[t.estado].l}</span></div><div class="btn-row">${(t.estado !== 'libre' || A.size) ? `<button class="btn sm ghost" data-rep="${b}">${IC.file} Ver informe</button>` : ''}${acts.map(([a, lbl, cls]) => `<button class="${cls}" data-adm="${a}" data-b="${b}">${lbl}</button>`).join('')}${t.estado === 'libre' && A.size ? `<button class="btn sm danger-o" data-adm="borrar" data-b="${b}">Borrar conteos</button>` : ''}</div></div>
-        <dl class="kv"><div><dt>Auditor</dt><dd>${esc(t.auditorNombre || '—')}${(t.participantes?.length || 0) > 1 ? `<small>Apoyo: ${esc(t.participantes.filter(p => p.id !== t.auditorId).map(p => p.nombre).join(', '))}</small>` : ''}</dd></div><div><dt>Contraparte</dt><dd>${esc(t.contraparte || '—')}</dd></div><div><dt>Inicio / término</dt><dd class="num">${fmtDT(t.inicio)}<small>${t.termino ? fmtDT(t.termino) : '—'}</small></dd></div><div><dt>Registros</dt><dd class="num">${na} auditoría · ${nb} bodega<small>${A.size} productos en ${b}</small></dd></div></dl>
+        <dl class="kv"><div><dt>Auditor</dt><dd>${esc(t.auditorNombre || '—')}${(t.participantes?.length || 0) > 1 ? `<small>Apoyo: ${esc(t.participantes.filter(p => p.id !== t.auditorId).map(p => p.nombre).join(', '))}</small>` : ''}</dd></div><div><dt>Contraparte</dt><dd>${esc(t.contraparte || '—')}</dd></div><div><dt>Inicio / término</dt><dd class="num">${fmtDT(t.inicio)}<small>${t.termino ? fmtDT(t.termino) : '—'}</small></dd></div><div><dt>Total contado</dt><dd class="num">${(x => `${fmtN(x.tot)}<small>${x.n} ${x.n === 1 ? 'producto' : 'productos'}${x.prov ? ' · provisional' : ''}</small>`)(lotTotal(l, b))}</dd></div><div><dt>Registros</dt><dd class="num">${na} auditoría · ${nb} bodega<small>${A.size} productos en ${b}</small></dd></div></dl>
         ${(t.historial || []).length ? `<details class="more"><summary>Historial</summary><div class="hint">${t.historial.slice().reverse().map(h => `${fmtDT(h.ts)} · ${esc(h.accion)} · ${esc(h.por)}`).join('<br>')}</div></details>` : ''}</div>`;
     }).join('');
     $$('[data-rep]', m.el).forEach(b => b.onclick = () => openReport(lotId, b.dataset.rep));
@@ -2767,6 +2843,7 @@ TAB.settings = {
         <div class="btn-row"><label class="btn primary" for="ub-f">${IC.upload} Cargar JSON de ubicaciones</label><input type="file" id="ub-f" accept=".json,application/json" hidden><button class="btn soft" data-act="ubicRecalc">Usar secciones automáticas en los lotes</button></div></div></div></section>
       <section class="panel set-card"><div class="panel-h"><h3>${IC.sync}Sincronización entre dispositivos</h3>${connBadge(true)}</div><div class="panel-b">${ART.devices}<span class="vline"></span><div class="body">
         ${S.connErr ? `<div class="banner">${esc(S.connErr)}</div>` : ''}
+        <p class="hint">Versión de la app: <b class="num">${buildLabel()}</b></p>
         <p>${S.be.kind === 'firebase' ? `Conectado a Firebase · proyecto <b class="mono">${esc(fb?.projectId)}</b>. Todos los dispositivos ven los cambios al instante y los conteos se guardan aunque se corte la señal.` : 'Ahora los datos se guardan solo en este navegador (sirve para probar en varias pestañas). Para trabajar con varios dispositivos en tiempo real, conecta un proyecto de Firebase (gratuito) pegando su configuración.'}</p>
         <div class="field"><label class="field-label" for="fb-cfg">Configuración de Firebase</label><textarea class="inp mono" id="fb-cfg" rows="6" placeholder="const firebaseConfig = {\n  apiKey: &quot;...&quot;,\n  authDomain: &quot;...&quot;,\n  projectId: &quot;...&quot;,\n  appId: &quot;...&quot;\n};" style="font-size:13px">${fb ? esc(JSON.stringify(fb, null, 2)) : ''}</textarea><span class="hint">Lo ideal es dejarla escrita en el archivo (constante FIREBASE_CONFIG) para que todos los dispositivos se conecten solos. Pegarla aquí solo afecta a este dispositivo. Detalles en README.md.</span></div>
         <div class="btn-row"><button class="btn primary" data-act="fbSave">${IC.link} Conectar y recargar</button>${S.cfg.backend === 'firebase' ? '<button class="btn danger-o" data-act="fbOff">Volver a modo local</button>' : ''}${FIREBASE_CONFIG && LS.get('invlote.cfg', null) ? '<button class="btn" data-act="fbDefault">Usar la configuración incluida en la app</button>' : ''}</div></div></div></section>
@@ -2851,7 +2928,7 @@ const ACT = {
   repMode: el => { S.repMode = el.dataset.m; TAB.reports.render($('#tab-root')); },
   openRep: el => openReport(el.dataset.lot, el.dataset.b),
   exportAll: () => exportAll(),
-  ubicRecalc: async () => { if (!(await confirmBox('Secciones automáticas', 'Se borrarán las secciones escritas a mano en los lotes del inventario seleccionado. Cada lote mostrará la sección según las ubicaciones de los productos contados en él.', { ok:'Usar secciones automáticas' }))) return; await S.be.batch(S.lots.map(l => ({ coll:'lots', id:l.id, data:{ ...l, seccion: '' } }))); toast('Secciones actualizadas', 'ok'); },
+  ubicRecalc: async () => { if (!(await confirmBox('Secciones automáticas', 'Se borrarán las secciones escritas a mano en los lotes del inventario seleccionado. Cada lote mostrará la sección según las ubicaciones de los productos contados en él.', { ok:'Usar secciones automáticas' }))) return; await S.be.batch(S.lots.map(l => ({ coll:'lots', id:l.id, data:{ seccion: '' }, merge:true }))); toast('Secciones actualizadas', 'ok'); },
   fbSave: () => { try { const c = parseFbConfig($('#fb-cfg').value); LS.set('invlote.cfg', { backend:'firebase', firebase:c }); location.reload(); } catch (e) { toast(e.message, 'err'); } },
   fbOff: () => { LS.set('invlote.cfg', { backend:'local' }); location.reload(); },
   fbDefault: () => { LS.del('invlote.cfg'); location.reload(); },
@@ -2873,6 +2950,20 @@ function labelTables(){
 }
 let _lt = 0;
 new MutationObserver(() => { if (!_lt) _lt = requestAnimationFrame(() => { _lt = 0; labelTables(); }); }).observe(document.body, { childList:true, subtree:true });
+
+async function checkUpdate(){
+  if (location.protocol !== 'https:' || !/^\d{12}$/.test(APP_BUILD) || $('#upd')) return;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache:'no-store' }); if (!r.ok) return;
+    const v = await r.json(); if (!(String(v.build || '') > APP_BUILD)) return;
+    const d = document.createElement('div'); d.id = 'upd'; d.className = 'upd'; d.setAttribute('role', 'status');
+    d.innerHTML = `<span>${IC.sync}<b>Hay una versión nueva de la app.</b></span><button class="btn primary sm" type="button">Actualizar</button>`;
+    d.querySelector('button').onclick = () => { if (S.work?.paso === 4) STEPS[4].saveDraft?.(); const u = new URL(location.href); u.searchParams.set('v', v.build); location.replace(u); };
+    document.body.append(d);
+  } catch {}
+}
+setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 5 * 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 
 boot().catch(e => { console.error(e); $('#app').innerHTML = `<main class="page"><div class="banner">No se pudo iniciar la aplicación: ${esc(e.message)}</div></main>`; });
 </script>

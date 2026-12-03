@@ -96,8 +96,10 @@ código ya se contó en otro lote de la misma bodega, la app lo avisa ("Ya conta
 lote 03") para evitar contarlo dos veces. Si de verdad está en dos lugares, se suman.
 
 Los lotes se pueden ver como **tarjetas** (con el estado de E1 y E2, quién cuenta y cuántos
-productos lleva) o como **mapa**: una casilla por lote, con E1 arriba y E2 abajo, coloreadas
-según su estado. Con más de 40 lotes la app abre el mapa por defecto.
+productos lleva) o como **mapa**: una casilla por lote con su número, coloreada según su estado
+en la bodega E1 (gris libre, azul en curso, verde terminado, rojo no inventariado). Como casi todo
+se cuenta en E1, la lista parte en E1; el botón *Bodega E2* muestra el estado de E2. Con más de
+40 lotes la app abre el mapa por defecto.
 
 La **sección de bodega** de cada lote se calcula sola con las ubicaciones de los productos
 contados en él. El encargado también puede escribirla a mano (por ejemplo "Rack 1 a 3")
@@ -123,8 +125,10 @@ solo al cerrar el inventario con lotes que nadie tomó). Un lote en curso puede 
 4. **Conciliación:** compara ambos conteos, se resuelve cada diferencia con la cantidad
    acordada y **ambas partes confirman** que están de acuerdo (si los conteos cambian después,
    se pide confirmar de nuevo).
-5. **Informe:** datos del lote, hora de inicio y término, productos contados (auditoría,
-   bodega, acordado, sistema, diferencia), productos sin conteo y conclusiones.
+5. **Informe:** datos del lote, hora de inicio y término, la **cantidad total contada** del lote
+   (suma de las cantidades acordadas de todos sus productos: es el número que se anota en el papel
+   del lote), productos contados (auditoría, bodega, acordado, sistema, diferencia) y conclusiones.
+   Al tocar *Terminar lote* se vuelve a mostrar el total antes de confirmar.
    *Terminar lote* lo cierra (solo un encargado puede reabrirlo). *Liberar lote* lo deja libre
    para otra persona y conserva lo contado.
 
@@ -149,6 +153,9 @@ Si un código no está en el catálogo del inventario, la app lo avisa, muestra 
 ubicación que tenga en el archivo de ubicaciones, y permite buscarlo por descripción o contarlo igual
 (queda marcado como «fuera del catálogo» en el informe).
 
+El total del lote también se ve mientras se cuenta (arriba, junto a los productos), en las
+tarjetas de lote, en la ficha del lote del encargado y en el Excel (hoja Lotes, columna *total contado*).
+
 ### Panel de encargados
 - **En vivo:** avance E1/E2, quién está contando qué lote, con quién, en qué paso y hace
   cuánto tuvo actividad; feed de cada registro y grilla de lotes.
@@ -164,6 +171,12 @@ Para actualizarlas: *Ajustes → Cargar JSON de ubicaciones* (mismo formato del 
 o un JSON simple `{"CODIGO": ["Rack 1 · Sección 2 · Altura 3"]}`).
 
 ---
+
+### Actualizaciones
+Cada vez que se sube una versión nueva a GitHub, la app abierta muestra el aviso **«Hay una versión
+nueva de la app»** con un botón *Actualizar* (revisa al volver a la pestaña y cada 5 minutos). La
+versión instalada aparece en la pantalla de ingreso y en *Ajustes*. GitHub Pages puede tardar hasta
+10 minutos en entregar la versión nueva.
 
 ## 4. Seguridad: qué tener en cuenta
 - El acceso es con **usuario + PIN**; el PIN se guarda cifrado (hash), no en texto.
@@ -187,6 +200,7 @@ o un JSON simple `{"CODIGO": ["Rack 1 · Sección 2 · Altura 3"]}`).
 | `index.html` | La app completa (encargados y auditores) |
 | `assets/ilustraciones/` | Ilustraciones del kit de diseño Índigo (deben quedar junto a `index.html`) |
 | `assets/zxing/` | Lector de códigos de barras (zxing-cpp en WebAssembly, licencia MIT). Debe quedar junto a `index.html` |
+| `version.json` | Número de la última versión publicada (lo usa el aviso de actualización) |
 | `firestore.rules` | Reglas de seguridad para Firestore |
 | `firebase.json` | Configuración para publicar con Firebase Hosting |
 | `PROMPT.md` | Descripción completa de la app, para usar como prompt en otras herramientas |
