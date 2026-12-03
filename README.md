@@ -116,7 +116,7 @@ solo al cerrar el inventario con lotes que nadie tomó). Un lote en curso puede 
 ### Flujo del auditor
 1. Elige el lote → la bodega (E1/E2) → ve su usuario como auditor responsable → escribe el
    nombre de la **contraparte de bodega** → *Confirmar y tomar lote*.
-2. **Identificación:** inventario, lote, sección, contraparte, auditor, fecha y hora de inicio.
+2. **Identificación:** inventario, lote, bodega, contraparte, auditor, fecha y hora de inicio.
 3. **Conteo:** el lote empieza vacío y cada producto contado se agrega a él. Se puede escanear con la cámara (lector nativo del navegador o ZXing), leer desde una
    foto, usar una pistola lectora USB/Bluetooth (escribe y da Enter), o buscar por código o
    descripción. Por producto: cantidad, ubicación (opcional, sugerida) y observaciones.

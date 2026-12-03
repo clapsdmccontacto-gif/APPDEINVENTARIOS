@@ -1128,6 +1128,10 @@ button,a,input,select,textarea,label,summary,.tile,.lot-card,.prow,.stat,.res{to
 .agree input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 .agree input:focus{outline:none}
 .agree input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* identificación: 6 datos en 3 columnas */
+.kv.kv3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:640px){.kv.kv3{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -1162,7 +1166,7 @@ const DEMO_ROWS = [["CODIGO","FAMILIA","NOMBRE","MARCA","U/M","SALDO E1","SALDO 
 const ZXING_URL = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 const FB_VER = '10.12.2';
-const APP_BUILD = '202612030234';
+const APP_BUILD = '202612030237';
 const buildLabel = () => /^\d{12}$/.test(APP_BUILD) ? `${APP_BUILD.slice(6, 8)}-${APP_BUILD.slice(4, 6)}-${APP_BUILD.slice(0, 4)} ${APP_BUILD.slice(8, 10)}:${APP_BUILD.slice(10, 12)}` : 'desarrollo';
 const BODEGAS = ['E1', 'E2'];
 const EST = { libre:{l:'Libre',c:'free'}, en_curso:{l:'En curso',c:'live'}, terminado:{l:'Terminado',c:'done'}, no_inventariado:{l:'No inventariado',c:'skip'} };
@@ -2228,7 +2232,7 @@ VIEWS.work = {
     const apoyo = (t.participantes || []).filter(p => p.id !== t.auditorId).map(p => p.nombre);
     $('#work-head').innerHTML = `<span class="t-bod">${w.bodega}</span>
       <div class="t-main"><span class="eyebrow">${esc(S.inv?.nombre || '')}</span><h1>${esc(lotTitle(lot))}</h1>
-        <div class="t-people"><span><i style="background:var(--accent)"></i>Auditoría <b>${esc(t.auditorNombre)}</b>${apoyo.length ? ` + ${esc(apoyo.join(', '))}` : ''}</span><span><i style="background:#E39A1E"></i>Bodega <b>${esc(cp)}</b></span><span>${IC.pin}${esc(lotSection(lot))}</span></div></div>
+        <div class="t-people"><span><i style="background:var(--accent)"></i>Auditoría <b>${esc(t.auditorNombre)}</b>${apoyo.length ? ` + ${esc(apoyo.join(', '))}` : ''}</span><span><i style="background:#E39A1E"></i>Bodega <b>${esc(cp)}</b></span>${lotSection(lot) !== 'Sección por definir' ? `<span>${IC.pin}${esc(lotSection(lot))}</span>` : ''}</div></div>
       <div class="t-count"><b>${counted}</b><span>${counted === 1 ? 'producto' : 'productos'} · total ${fmtN(lotTotal(lot, w.bodega).tot)}</span></div>`;
     $('#stepper').innerHTML = PASOS.map((p, i) => { const n = i + 1; const cls = n === w.paso ? 'cur' : n < w.paso || n <= (w.max || 1) ? 'done' : ''; return `<li class="${cls}"><button data-act="step" data-s="${n}" ${n > (w.max || 1) && n > w.paso ? 'disabled' : ''}><span class="sb"></span><span class="sl"><i>${n < w.paso ? '✓' : n}</i><span>${p}</span></span></button></li>`; }).join('');
   }
@@ -2250,15 +2254,13 @@ STEPS[1] = {
     const apoyo = (t.participantes || []).filter(p => p.id !== t.auditorId);
     el.innerHTML = `<div class="doc">
       <div class="doc-h"><span class="eyebrow">Paso 1 de 4</span><h2 style="font-size:22px">Identificación del lote</h2><p class="muted">Revisa los datos con tu contraparte antes de comenzar a contar.</p></div>
-      <dl class="kv">
+      <dl class="kv kv3">
         <div><dt>Inventario seleccionado</dt><dd>${esc(S.inv?.nombre)}</dd></div>
         <div><dt>Número de lote</dt><dd>${esc(lotTitle(lot))}<small>${(n => n ? `${n} producto${n > 1 ? 's' : ''} ya agregado${n > 1 ? 's' : ''}` : 'Sin productos: se agregan a medida que se cuentan')(lotCodes(lot, w.bodega).length)}</small></dd></div>
         <div><dt>Bodega</dt><dd>${w.bodega}</dd></div>
-        <div><dt>Sección de bodega del lote</dt><dd>${esc(lotSection(lot))}</dd></div>
         <div><dt>Contraparte de bodega</dt><dd>${esc((t.participantes || []).find(p => p.id === S.user.id)?.contraparte || t.contraparte)}</dd></div>
         <div><dt>Auditor responsable</dt><dd>${esc(t.auditorNombre)}${apoyo.length ? `<small>Apoyo: ${esc(apoyo.map(p => p.nombre).join(', '))}</small>` : ''}</dd></div>
         <div><dt>Fecha y hora de inicio</dt><dd class="num">${fmtDT(t.inicio)}</dd></div>
-        <div><dt>Modo de conteo</dt><dd>${S.inv?.conteoCiego !== false ? 'Ciego' : 'Con saldo visible'}<small>${S.inv?.conteoCiego !== false ? 'El saldo del sistema se muestra recién en el informe' : 'Se muestra el saldo del sistema al contar'}</small></dd></div>
       </dl>
       <div class="doc-f"><button class="btn ghost" data-act="toHome">${IC.back} Volver a lotes</button><button class="btn primary lg" data-act="step" data-s="2">Siguiente: comenzar conteo ${IC.next}</button></div>
     </div>`;
