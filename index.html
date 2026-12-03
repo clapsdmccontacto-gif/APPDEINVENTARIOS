@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0D6570">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inventario">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 <title>Toma de Inventario</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1132,6 +1137,19 @@ button,a,input,select,textarea,label,summary,.tile,.lot-card,.prow,.stat,.res{to
 /* identificación: 6 datos en 3 columnas */
 .kv.kv3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:640px){.kv.kv3{grid-template-columns:1fr 1fr}}
+
+/* informes: botones PDF y Excel */
+.exp-btns{flex-wrap:nowrap}
+@media (max-width:640px){.exp-btns{width:100%}.exp-btns .btn{flex:1;justify-content:center}}
+
+/* conexión: cambios guardados en el equipo que faltan por enviar */
+.conn .pend{display:none}
+.conn.ok i{background:var(--done-dot)}
+.conn.sync i{background:#E39A1E;animation:connblink 1.2s ease-in-out infinite}
+.conn.off i{background:var(--skip-dot)}
+@keyframes connblink{50%{opacity:.3}}
+@media (max-width:760px){.conn .pend{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E39A1E;color:#fff;font-size:11px;font-weight:700;line-height:1}.conn.off .pend{background:var(--skip-dot)}}
+.boot-off{max-width:520px;margin:60px auto}
 </style>
 </head>
 <body>
@@ -1166,7 +1184,7 @@ const DEMO_ROWS = [["CODIGO","FAMILIA","NOMBRE","MARCA","U/M","SALDO E1","SALDO 
 const ZXING_URL = 'https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';
 const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 const FB_VER = '10.12.2';
-const APP_BUILD = '202612030237';
+const APP_BUILD = '202612030301';
 const buildLabel = () => /^\d{12}$/.test(APP_BUILD) ? `${APP_BUILD.slice(6, 8)}-${APP_BUILD.slice(4, 6)}-${APP_BUILD.slice(0, 4)} ${APP_BUILD.slice(8, 10)}:${APP_BUILD.slice(10, 12)}` : 'desarrollo';
 const BODEGAS = ['E1', 'E2'];
 const EST = { libre:{l:'Libre',c:'free'}, en_curso:{l:'En curso',c:'live'}, terminado:{l:'Terminado',c:'done'}, no_inventariado:{l:'No inventariado',c:'skip'} };
@@ -1208,6 +1226,7 @@ function loadScript(src){
     document.head.appendChild(s);
   });
 }
+function withTimeout(p, ms){ let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(Object.assign(new Error('La nube no responde'), { timeout:true })), ms); })]).finally(() => clearTimeout(t)); }
 function clean(o){ const { id, ...r } = o || {}; return JSON.parse(JSON.stringify(r)); }
 function initials(n){ return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase(); }
 function hue(s){ let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
@@ -1395,7 +1414,7 @@ class LocalBackend {
   wipe(){ this.db = {}; LS.del(this.key); this.persist(new Set(Object.keys(this.db))); }
 }
 class FirebaseBackend {
-  constructor(cfg){ this.kind = 'firebase'; this.cfg = cfg; }
+  constructor(cfg){ this.kind = 'firebase'; this.cfg = cfg; this.pend = 0; this.gen = 0; }
   async init(){
     const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
     await loadScript(base + 'firebase-app-compat.js');
@@ -1403,21 +1422,55 @@ class FirebaseBackend {
     await loadScript(base + 'firebase-firestore-compat.js');
     const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(this.cfg);
     this.fs = firebase.firestore(app);
-    try { await this.fs.enablePersistence({ synchronizeTabs: true }); } catch {}
-    await firebase.auth().signInAnonymously();
+    /* todo lo que se lee y se escribe queda guardado en el equipo (IndexedDB): sin señal se sigue trabajando */
+    try { this.fs.settings?.({ cacheSizeBytes: firebase.firestore.CACHE_SIZE_UNLIMITED, merge: true }); } catch {}
+    try { await this.fs.enablePersistence({ synchronizeTabs: true }); } catch (e) { console.warn('Persistencia no disponible:', e?.code || e); }
+    const auth = firebase.auth();
+    const u = await new Promise(res => { const un = auth.onAuthStateChanged(x => { un(); res(x); }); setTimeout(() => res(auth.currentUser), 5000); });
+    if (!u) {
+      try { await withTimeout(auth.signInAnonymously(), 10000); }
+      catch (e) { if (navigator.onLine && !e.timeout) throw e; addEventListener('online', () => { if (!auth.currentUser) auth.signInAnonymously().catch(() => {}); }, { once:true }); }
+    }
   }
   ref(coll){ return this.fs.collection(coll); }
   q(coll, where){ let r = this.ref(coll); if (where) r = r.where(where[0], '==', where[1]); return r; }
   watch(coll, where, cb){ return this.q(coll, where).onSnapshot(s => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))), e => { console.error(e); toast('Error de sincronización: ' + e.message, 'err'); }); }
-  async getAll(coll, where){ const s = await this.q(coll, where).get(); return s.docs.map(d => ({ ...d.data(), id: d.id })); }
-  async get(coll, id){ const d = await this.ref(coll).doc(id).get(); return d.exists ? { ...d.data(), id } : null; }
-  async set(coll, id, data){ await this.ref(coll).doc(id).set(clean(data)); }
-  async update(coll, id, patch){ await this.ref(coll).doc(id).set(clean(patch), { merge: true }); }
-  async remove(coll, id){ await this.ref(coll).doc(id).delete(); }
-  async batch(ops){ for (let i = 0; i < ops.length; i += 400) { const b = this.fs.batch(); for (const o of ops.slice(i, i + 400)) { const r = this.ref(o.coll).doc(o.id); o.del ? b.delete(r) : o.merge ? b.set(r, clean(o.data), { merge:true }) : b.set(r, clean(o.data)); } await b.commit(); } }
-  /* actualiza solo esos campos: se ve al instante en este equipo (también sin señal) y se envía a la nube después */
-  async patch(coll, id, fields){ const FP = firebase.firestore.FieldPath, args = []; for (const [k, v] of Object.entries(fields)) args.push(new FP(...k.split('.')), v === null || v === undefined ? null : JSON.parse(JSON.stringify(v))); if (coll === 'lots') args.push('rev', firebase.firestore.FieldValue.increment(1)); await this.ref(coll).doc(id).update(...args); }
-  async tx(coll, id, fn){ const r = this.ref(coll).doc(id); const next = await this.fs.runTransaction(async t => { const d = await t.get(r); const cur = d.exists ? { ...d.data(), id } : null; const nx = fn(cur); if (nx && coll === 'lots') nx.rev = (cur?.rev || 0) + 1; t.set(r, clean(nx)); return nx; }); try { this.onTx?.(coll, id, next); } catch {} return next; }
+  /* lecturas: sin señal, o si la nube no responde, se usa lo guardado en el equipo */
+  async _get(q){
+    if (!navigator.onLine) { try { return await q.get({ source:'cache' }); } catch {} }
+    try { return await withTimeout(q.get(), 9000); }
+    catch (e) { try { return await q.get({ source:'cache' }); } catch { throw e; } }
+  }
+  async getAll(coll, where){ const s = await this._get(this.q(coll, where)); return s.docs.map(d => ({ ...d.data(), id: d.id })); }
+  async get(coll, id){ const d = await this._get(this.ref(coll).doc(id)); return d.exists ? { ...d.data(), id } : null; }
+  /* escrituras: quedan guardadas al instante en el equipo y la app sigue; la nube las recibe cuando hay señal */
+  _w(p){
+    this.pend++; const g = ++this.gen; this.onPending?.();
+    this.fs.waitForPendingWrites().then(() => { if (g === this.gen) { this.pend = 0; this.onPending?.(); } }).catch(() => {});
+    p.catch(e => { console.error(e); toast('La nube rechazó un cambio: ' + (e.message || e), 'err'); });
+  }
+  async set(coll, id, data){ this._w(this.ref(coll).doc(id).set(clean(data))); }
+  async update(coll, id, patch){ this._w(this.ref(coll).doc(id).set(clean(patch), { merge: true })); }
+  async remove(coll, id){ this._w(this.ref(coll).doc(id).delete()); }
+  async batch(ops){ for (let i = 0; i < ops.length; i += 400) { const b = this.fs.batch(); for (const o of ops.slice(i, i + 400)) { const r = this.ref(o.coll).doc(o.id); o.del ? b.delete(r) : o.merge ? b.set(r, clean(o.data), { merge:true }) : b.set(r, clean(o.data)); } this._w(b.commit()); } }
+  /* actualiza solo esos campos */
+  async patch(coll, id, fields){ const FP = firebase.firestore.FieldPath, args = []; for (const [k, v] of Object.entries(fields)) args.push(new FP(...k.split('.')), v === null || v === undefined ? null : JSON.parse(JSON.stringify(v))); if (coll === 'lots') args.push('rev', firebase.firestore.FieldValue.increment(1)); this._w(this.ref(coll).doc(id).update(...args)); }
+  /* cambio de estado de un lote: con señal es una transacción (evita que dos personas tomen el mismo lote a la vez);
+     sin señal o si la nube no responde, se aplica sobre lo guardado en el equipo y se envía después */
+  async tx(coll, id, fn){
+    const r = this.ref(coll).doc(id);
+    const apply = cur => { const nx = fn(cur); if (nx && coll === 'lots') nx.rev = (cur?.rev || 0) + 1; return nx; };
+    const offline = async () => { let d = null; try { d = await r.get({ source:'cache' }); } catch {} const nx = apply(d?.exists ? { ...d.data(), id } : null); this._w(r.set(clean(nx))); return nx; };
+    let next;
+    if (!navigator.onLine) next = await offline();
+    else {
+      const t = this.fs.runTransaction(async tr => { const d = await tr.get(r); const nx = apply(d.exists ? { ...d.data(), id } : null); tr.set(r, clean(nx)); return nx; });
+      try { next = await withTimeout(t, 6000); }
+      catch (e) { if (!(e.timeout || ['unavailable', 'deadline-exceeded'].includes(e.code))) throw e; t.catch(() => {}); next = await offline(); }
+    }
+    try { this.onTx?.(coll, id, next); } catch {}
+    return next;
+  }
 }
 
 /* ====================================================================
@@ -1454,8 +1507,8 @@ function scheduleUpdate(){
   requestAnimationFrame(() => { _uq = false; try { VIEWS[S.view]?.update?.(); } catch (e) { console.error(e); } for (const m of modals) { try { m.update?.(); } catch (e) { console.error(e); } } });
 }
 function go(view){ S.view = view; window.scrollTo(0, 0); VIEWS[view].render(); }
-addEventListener('online', () => { S.online = true; paintConn(); });
-addEventListener('offline', () => { S.online = false; paintConn(); });
+addEventListener('online', () => { S.online = true; paintConn(); if (S.be?.kind === 'firebase' && S.be.pend) toast('Volvió la señal: enviando lo guardado en este equipo…'); });
+addEventListener('offline', () => { S.online = false; if (S.be?.pend) _pendOff = true; paintConn(); if (S.be?.kind === 'firebase') toast('Sin internet: sigue trabajando. Todo se guarda en este equipo y se envía al volver la señal.'); });
 
 const isAdmin = () => S.user?.rol === 'admin';
 const toma = (lot, b) => lot?.tomas?.[b] || { estado:'libre' };
@@ -1517,11 +1570,28 @@ function otherLots(codigo, b, lotId){ const s = new Set(); for (const c of S.cou
 /* ====================================================================
    ARRANQUE
    ==================================================================== */
+/* la app usa la nube pero no pudo iniciar (sin internet la primera vez, o la nube no responde) */
+function bootOffline(e){
+  const first = !navigator.serviceWorker?.controller;
+  $('#app').innerHTML = `<main class="page"><div class="panel empty boot-off"><div class="spin" style="display:none"></div><b>${navigator.onLine ? 'La nube no responde' : 'Este equipo no tiene internet'}</b>
+    <span>${first ? 'La primera vez la app necesita internet para quedar guardada en este equipo. Después abre y funciona sin señal.' : 'Revisa la señal e inténtalo de nuevo. Lo que ya está guardado en este equipo no se pierde.'}</span>
+    <span class="hint">${esc(e?.message || '')}</span><button class="btn primary" onclick="location.reload()">Reintentar</button></div></main>`;
+  addEventListener('online', () => location.reload(), { once:true });
+}
+let _pendSince = 0, _pendOff = false;
+function onPending(){
+  const n = S.be.pend || 0;
+  if (n && !_pendSince) _pendSince = now();
+  if (n && !S.online) _pendOff = true;
+  if (!n && _pendSince) { if (_pendOff || now() - _pendSince > 8000) toast('Listo: lo guardado sin señal ya se envió a la nube.', 'ok'); _pendSince = 0; _pendOff = false; }
+  paintConn();
+}
 async function boot(){
   if (S.cfg.backend === 'firebase' && S.cfg.firebase) {
     S.be = new FirebaseBackend(S.cfg.firebase);
     try { await S.be.init(); }
-    catch (e) { console.error(e); S.connErr = 'No se pudo conectar a la nube (' + (e.message || e) + '). Se está usando el modo local de este navegador.'; S.be = new LocalBackend(); }
+    catch (e) { console.error(e); return bootOffline(e); }
+    S.be.onPending = onPending;
   } else S.be = new LocalBackend();
   if (S.be.kind === 'local') await seedDemoIfEmpty();
   S.be.onTx = (coll, id, doc) => { if (coll !== 'lots' || !doc || doc.invId !== S.invId) return; const nd = { ...structuredClone(doc), id }; S.pins.set(id, { doc: nd, rev: nd.rev || 0, exp: now() + 20000 }); const k = S.lots.findIndex(l => l.id === id); S.lots = (k >= 0 ? S.lots.map((l, x) => x === k ? nd : l) : [...S.lots, nd]).sort((a, b) => a.numero - b.numero); scheduleUpdate(); };
@@ -1859,7 +1929,12 @@ function searchItems(q, codes){
    ==================================================================== */
 function paintConn(){ const el = $('#conn'); if (el) el.outerHTML = connBadge(); }
 function connBadge(alt){
-  if (S.be?.kind === 'firebase') return S.online ? `<span class="conn" id="conn" title="Sincronizado en tiempo real"><i></i><span>En línea</span></span>` : `<span class="conn off" id="conn" title="Los conteos se guardan y se enviarán al volver la conexión"><i></i><span>Sin conexión</span></span>`;
+  if (S.be?.kind === 'firebase') {
+    const n = S.be.pend || 0, b = n ? `<b class="pend">${n}</b>` : '';
+    if (!S.online) return `<span class="conn off" id="conn" title="Sin internet: todo se guarda en este equipo y se envía solo al volver la señal"><i></i><span>Sin conexión${n ? ` · ${n} por enviar` : ''}</span>${b}</span>`;
+    if (n) return `<span class="conn sync" id="conn" title="Guardado en este equipo; enviando a la nube"><i></i><span>Enviando ${n}…</span>${b}</span>`;
+    return `<span class="conn ok" id="conn" title="Sincronizado en tiempo real"><i></i><span>En línea</span></span>`;
+  }
   return `<span class="conn local" ${alt ? '' : 'id="conn"'} title="Datos guardados solo en este navegador"><i></i><span>Modo local</span></span>`;
 }
 function topbar(){
@@ -2031,6 +2106,315 @@ async function exportAll(){
 }
 
 /* ====================================================================
+   INFORMES PDF (jsPDF + AutoTable, licencia MIT, incluidos en assets/pdf;
+   si no están junto a la app, se cargan desde cdnjs)
+   ==================================================================== */
+const PDF_LIBS = [
+  ['assets/pdf/jspdf.umd.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => window.jspdf?.jsPDF],
+  ['assets/pdf/jspdf.plugin.autotable.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', () => window.jspdf?.jsPDF?.API?.autoTable]
+];
+async function loadPDF(){
+  for (const [local, cdn, ready] of PDF_LIBS) if (!ready()) await loadScript(local).catch(() => loadScript(cdn));
+  if (!window.jspdf?.jsPDF?.API?.autoTable) throw new Error('No se pudo preparar el generador de PDF.');
+}
+const PC = { ink:[22,23,53], ink2:[98,103,129], ink3:[141,145,168], line:[228,225,239], acc:[64,54,200], accD:[46,38,150], accSoft:[238,235,255], accMid:[92,83,215], accPale:[205,201,245], surf2:[248,247,252],
+  done:[33,124,70], live:[37,100,214], skip:[183,40,55], free:[104,114,135], warn:[154,91,0], white:[255,255,255] };
+const EST_PC = { libre:'free', en_curso:'live', terminado:'done', no_inventariado:'skip' };
+/* el PDF usa la fuente Helvetica (Latin-1): se cambian los pocos caracteres que no tiene */
+const pt = s => String(s ?? '').normalize('NFC').replace(/[‒-―−]/g, '-').replace(/[‘’‚]/g, "'").replace(/[“”„]/g, '"').replace(/…/g, '...').replace(/[ -​  ⁠]/g, ' ').replace(/[^\x00-\xFF]/g, '');
+const pN = n => n === null || n === undefined || n === '' ? '-' : pt(fmtN(n));
+const pDif = d => d === null || d === undefined ? '-' : d === 0 ? '0' : (d > 0 ? '+' : '') + pt(fmtN(d));
+const pDT = t => t ? pt(fmtDT(t)) : '-';
+function pDur(a, b){ if (!a || !b || b < a) return ''; const m = Math.round((b - a) / 60000); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; }
+const sumOf = (list, f) => round(list.reduce((s, r) => { const v = f(r); return v === null || v === undefined || isNaN(v) ? s : s + Number(v); }, 0));
+
+function pdfNew(orientation){
+  const doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4', orientation, compress:true });
+  doc.setLineHeightFactor(1.3);
+  const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 14;
+  return { doc, W, H, M, cw: W - 2 * M, y: M,
+    font(size, style='normal', color=PC.ink){ doc.setFont('helvetica', style); doc.setFontSize(size); doc.setTextColor(...color); },
+    text(s, x, y, o){ doc.text(pt(s), x, y, o || {}); },
+    caps(s, x, y, o){ doc.setCharSpace(0.4); doc.text(pt(s).toUpperCase(), x, y, o || {}); doc.setCharSpace(0); },
+    wrap(s, w){ return doc.splitTextToSize(pt(s), w); },
+    lh(size){ return size * 0.3528 * 1.3; },
+    need(h){ if (this.y + h > H - 18) { doc.addPage(); this.y = 24; return true; } return false; }
+  };
+}
+function pdfLogo(P, x, y, s){
+  const { doc } = P;
+  doc.setFillColor(...PC.acc); doc.roundedRect(x, y, s, s, s * .24, s * .24, 'F');
+  const cx = x + s / 2, cy = y + s / 2, r = s * .29, k = r * .866;
+  const p = [[cx, cy - r], [cx + k, cy - r / 2], [cx + k, cy + r / 2], [cx, cy + r], [cx - k, cy + r / 2], [cx - k, cy - r / 2]];
+  doc.setDrawColor(...PC.white); doc.setLineWidth(s * .05); doc.setLineCap('round'); doc.setLineJoin('round');
+  p.forEach((a, i) => { const b = p[(i + 1) % 6]; doc.line(a[0], a[1], b[0], b[1]); });
+  doc.line(cx, cy, cx - k, cy - r / 2); doc.line(cx, cy, cx + k, cy - r / 2); doc.line(cx, cy, cx, cy + r);
+  doc.setLineCap('butt');
+}
+function pdfHeader(P, { title, sub, tag }){
+  const { doc, M, W } = P;
+  pdfLogo(P, M, M, 10.5);
+  P.font(7.5, 'bold', PC.acc); P.caps('Toma de inventario', M + 14, M + 4.3);
+  P.font(8.5, 'normal', PC.ink2); P.text('Conteo por lotes con doble conteo: auditoría y bodega', M + 14, M + 8.8);
+  P.font(8, 'normal', PC.ink2); P.text(`Emitido el ${pDT(now())}`, W - M, M + 4.3, { align:'right' }); P.text(`por ${S.user?.nombre || '-'}`, W - M, M + 8.8, { align:'right' });
+  doc.setDrawColor(...PC.line); doc.setLineWidth(.3); doc.line(M, M + 14.5, W - M, M + 14.5);
+  const tagW = tag ? 30 : 0, ty = M + 19;
+  let y = M + 27;
+  P.font(22, 'bold', PC.ink); P.text(title, M, y);
+  if (sub) { P.font(10, 'normal', PC.ink2); const ls = P.wrap(sub, P.cw - tagW - 8); doc.text(ls, M, y + 7); y += 7 + (ls.length - 1) * P.lh(10); }
+  if (tag) {
+    const x = W - M - tagW;
+    doc.setFillColor(...PC.acc); doc.roundedRect(x, ty, tagW, 23, 2.6, 2.6, 'F');
+    P.font(6.5, 'bold', PC.accPale); P.caps('Lote', x + tagW / 2, ty + 5.4, { align:'center' });
+    P.font(21, 'bold', PC.white); P.text(tag.num, x + tagW / 2, ty + 14, { align:'center' });
+    doc.setFillColor(...PC.accMid); doc.roundedRect(x + tagW / 2 - 5.5, ty + 16.2, 11, 4.8, 1.3, 1.3, 'F');
+    P.font(7.5, 'bold', PC.white); P.text(tag.bod, x + tagW / 2, ty + 19.6, { align:'center' });
+  }
+  P.y = Math.max(y + 8, tag ? ty + 23 + 7 : 0);
+}
+function pdfSection(P, title, note, keep=26){
+  P.need(keep);
+  const { M, W } = P;
+  P.font(11.5, 'bold', PC.ink); P.text(title, M, P.y + 4);
+  if (note) { P.font(8.5, 'normal', PC.ink2); P.text(note, W - M, P.y + 4, { align:'right' }); }
+  P.y += 8.5;
+}
+function pdfKV(P, items, cols=3){
+  const { doc, M } = P; const cw = P.cw / cols, px = 4.5;
+  const rows = []; for (let i = 0; i < items.length; i += cols) rows.push(items.slice(i, i + cols));
+  const meas = rows.map(r => r.map(([l, v, s]) => {
+    P.font(10, 'bold'); const vl = P.wrap(v || '-', cw - 2 * px);
+    P.font(8); const sl = s ? P.wrap(s, cw - 2 * px) : [];
+    return { l, vl, sl, h: 5.6 + 5.2 + (vl.length - 1) * P.lh(10) + (sl.length ? 4 + (sl.length - 1) * P.lh(8) : 0) + 4 };
+  }));
+  const rh = meas.map(r => Math.max(...r.map(c => c.h))); const total = rh.reduce((a, b) => a + b, 0);
+  P.need(total + 2);
+  const y0 = P.y; let y = y0;
+  doc.setDrawColor(...PC.line); doc.setLineWidth(.3); doc.setFillColor(...PC.white); doc.roundedRect(M, y0, P.cw, total, 2.6, 2.6, 'FD');
+  meas.forEach((r, ri) => {
+    if (ri) { doc.setDrawColor(...PC.line); doc.line(M, y, M + P.cw, y); }
+    r.forEach((c, ci) => {
+      const x = M + ci * cw + px; let yy = y + 5.6;
+      P.font(6.8, 'bold', PC.ink3); P.caps(c.l, x, yy);
+      yy += 5.2; P.font(10, 'bold', PC.ink); doc.text(c.vl, x, yy); yy += (c.vl.length - 1) * P.lh(10);
+      if (c.sl.length) { yy += 4; P.font(8, 'normal', PC.ink2); doc.text(c.sl, x, yy); }
+    });
+    y += rh[ri];
+  });
+  P.y = y0 + total + 6;
+}
+function pdfTotal(P, lot, b, { tot, n, prov }){
+  const { doc, M } = P; const h = 25; P.need(h + 4); const y = P.y, tw = 27;
+  doc.setFillColor(...PC.accSoft); doc.setDrawColor(...PC.acc); doc.setLineWidth(.5); doc.roundedRect(M, y, P.cw, h, 2.6, 2.6, 'FD');
+  doc.setFillColor(...PC.acc); doc.roundedRect(M, y, tw, h, 2.6, 2.6, 'F'); doc.rect(M + tw - 4, y, 4, h, 'F');
+  P.font(6.5, 'bold', PC.accPale); P.caps('Lote', M + tw / 2, y + 7, { align:'center' });
+  P.font(18, 'bold', PC.white); P.text(pad(lot.numero), M + tw / 2, y + 15.2, { align:'center' });
+  P.font(7.5, 'bold', PC.white); P.text(b, M + tw / 2, y + 20.6, { align:'center' });
+  const x = M + tw + 7;
+  P.font(7.5, 'bold', PC.accD); P.caps('Cantidad total contada', x, y + 7);
+  P.font(23, 'bold', PC.ink); P.text(pN(tot), x, y + 15.8);
+  P.font(8.5, 'normal', prov ? PC.warn : PC.ink2);
+  P.text(n ? `Suma de ${n} ${n === 1 ? 'producto' : 'productos'} (cantidad acordada). ${prov ? 'Provisional: hay productos sin cantidad acordada.' : 'Es el total que se anota en el papel del lote.'}` : 'Todavía no hay productos contados en este lote.', x, y + 21);
+  P.y = y + h + 6;
+}
+function pdfStats(P, cells){
+  const { doc, M } = P; const h = 17, w = P.cw / cells.length; P.need(h + 4); const y = P.y;
+  doc.setDrawColor(...PC.line); doc.setLineWidth(.3); doc.setFillColor(...PC.white); doc.roundedRect(M, y, P.cw, h, 2.6, 2.6, 'FD');
+  cells.forEach(([l, v, col, s], i) => {
+    const x = M + i * w; if (i) { doc.setDrawColor(...PC.line); doc.line(x, y + 3.5, x, y + h - 3.5); }
+    P.font(6.6, 'bold', PC.ink2); P.caps(l, x + 4.5, y + 5.8);
+    P.font(15, 'bold', col || PC.ink); P.text(String(v), x + 4.5, y + 13.2);
+    if (s) { const vw = P.doc.getTextWidth(pt(String(v))); P.font(8, 'normal', PC.ink2); P.text(s, x + 4.5 + vw + 1.6, y + 13.2); }
+  });
+  P.y = y + h + 6;
+}
+function pdfBar(P, label, frac, right){
+  const { doc, M, W } = P; P.need(14); const y = P.y;
+  P.font(9.5, 'bold', PC.ink); P.text(label, M, y + 3.6);
+  P.font(9, 'normal', PC.ink2); P.text(right, W - M, y + 3.6, { align:'right' });
+  doc.setFillColor(...PC.accSoft); doc.roundedRect(M, y + 6.2, P.cw, 3.2, 1.6, 1.6, 'F');
+  if (frac > 0) { doc.setFillColor(...PC.acc); doc.roundedRect(M, y + 6.2, Math.max(3.2, P.cw * Math.min(1, frac)), 3.2, 1.6, 1.6, 'F'); }
+  P.y = y + 15;
+}
+function pdfTable(P, { head, body, foot, cols, num=[], cell }){
+  const { doc, M } = P;
+  doc.autoTable({
+    startY: P.y, head:[head], body, foot: foot ? [foot] : undefined, showHead:'everyPage', showFoot:'lastPage',
+    margin:{ left:M, right:M, top:24, bottom:18 }, theme:'plain',
+    styles:{ font:'helvetica', fontSize:8, textColor:PC.ink, cellPadding:{ top:2.2, bottom:2.2, left:2.3, right:2.3 }, overflow:'linebreak', valign:'middle', lineWidth:0 },
+    headStyles:{ fillColor:PC.acc, textColor:PC.white, fontStyle:'bold', fontSize:7.2 },
+    footStyles:{ fillColor:PC.accSoft, textColor:PC.ink, fontStyle:'bold' },
+    alternateRowStyles:{ fillColor:PC.surf2 },
+    columnStyles: cols || {},
+    didParseCell: d => { if (num.includes(d.column.index)) d.cell.styles.halign = 'right'; if (d.section === 'body') cell?.(d); },
+    didDrawCell: d => { if (d.section === 'body') { doc.setDrawColor(...PC.line); doc.setLineWidth(.15); doc.line(d.cell.x, d.cell.y + d.cell.height, d.cell.x + d.cell.width, d.cell.y + d.cell.height); } }
+  });
+  P.y = doc.lastAutoTable.finalY + 7;
+}
+function pdfLine(P, text, color=PC.ink2, dot){
+  const { doc, M } = P; P.font(8.8, 'normal', color); const ls = P.wrap(text, P.cw - (dot ? 5 : 0)); P.need(ls.length * P.lh(8.8) + 3);
+  if (dot) { doc.setFillColor(...dot); doc.circle(M + 1.3, P.y + 2.6, 1.15, 'F'); }
+  doc.text(ls, M + (dot ? 5 : 0), P.y + 3.6); P.y += ls.length * P.lh(8.8) + 3.5;
+}
+function pdfNote(P, title, text, empty){
+  const { doc, M } = P;
+  P.font(9.2, text ? 'normal' : 'italic'); const ls = P.wrap(text || empty, P.cw - 10); let i = 0;
+  pdfSection(P, title, '', 8.5 + Math.min(ls.length, 4) * P.lh(9.2) + 14);
+  while (i < ls.length) {
+    const avail = Math.floor((P.H - 18 - P.y - 8) / P.lh(9.2));
+    if (avail < 2) { doc.addPage(); P.y = 24; continue; }
+    const chunk = ls.slice(i, i + avail), h = chunk.length * P.lh(9.2) + 7;
+    doc.setFillColor(...PC.surf2); doc.setDrawColor(...PC.line); doc.setLineWidth(.3); doc.roundedRect(M, P.y, P.cw, h, 2.6, 2.6, 'FD');
+    P.font(9.2, text ? 'normal' : 'italic', text ? PC.ink : PC.ink3); doc.text(chunk, M + 5, P.y + 5.8);
+    P.y += h + 5; i += chunk.length;
+  }
+}
+function pdfSign(P, people){
+  const { doc, M } = P; P.need(34); const y = P.y + 18, gap = 16, w = (P.cw - gap * (people.length - 1)) / people.length;
+  people.forEach(([role, name], i) => {
+    const x = M + i * (w + gap);
+    doc.setDrawColor(...PC.ink3); doc.setLineWidth(.3); doc.line(x, y, x + w, y);
+    P.font(9.2, 'bold', PC.ink); P.text(name || ' ', x, y + 5);
+    P.font(8, 'normal', PC.ink2); P.text(role, x, y + 9.4);
+  });
+  P.y = y + 14;
+}
+async function pdfFinish(P, run, filename){
+  const { doc, M, W, H } = P; const n = doc.getNumberOfPages(); const inv = pt(S.inv?.nombre || '');
+  for (let i = 1; i <= n; i++) {
+    doc.setPage(i);
+    if (i > 1) {
+      pdfLogo(P, M, 8.6, 6.2);
+      P.font(8.2, 'bold', PC.ink); P.text(run, M + 8.8, 12.9);
+      P.font(8, 'normal', PC.ink2); P.text(inv, W - M, 12.9, { align:'right' });
+      doc.setDrawColor(...PC.line); doc.setLineWidth(.3); doc.line(M, 16.5, W - M, 16.5);
+    }
+    doc.setDrawColor(...PC.line); doc.setLineWidth(.3); doc.line(M, H - 12.5, W - M, H - 12.5);
+    P.font(7.5, 'normal', PC.ink3); P.text(`Toma de Inventario · ${run} · emitido el ${pDT(now())}`, M, H - 8);
+    P.text(`Página ${i} de ${n}`, W - M, H - 8, { align:'right' });
+  }
+  doc.setProperties({ title: pt(run), subject:'Informe de toma de inventario', author: pt(S.user?.nombre || ''), creator:'Toma de Inventario' });
+  await offerFile(filename, doc.output('arraybuffer'), () => {
+    try { doc.save(filename); toast('PDF listo: ' + filename, 'ok'); }
+    catch { toast('El navegador bloqueó la descarga.', 'err'); }
+  });
+}
+async function pdfRun(fn){
+  if (pdfRun.busy) return; pdfRun.busy = true;
+  try { toast('Generando el informe PDF…'); await loadPDF(); await new Promise(r => setTimeout(r, 40)); await fn(); }
+  catch (e) { console.error(e); toast(e.message || 'No se pudo generar el PDF.', 'err'); }
+  finally { pdfRun.busy = false; }
+}
+
+/* ---- Informe de un lote ---- */
+function pdfLot(lot, b, conclDraft){
+  return pdfRun(async () => {
+    const { t, rows } = reportData(lot, b); const inv = S.invs.find(i => i.id === lot.invId) || S.inv;
+    const P = pdfNew('portrait'); const sec = lotSection(lot);
+    const apoyo = (t.participantes || []).filter(p => p.id !== t.auditorId);
+    const ok = !!(t.acuerdo?.auditor && t.acuerdo?.bodega);
+    pdfHeader(P, { title:'Informe de lote', sub:`${inv?.nombre || ''} · ${lotTitle(lot)} · Bodega ${b}`, tag:{ num: pad(lot.numero), bod: b } });
+    pdfKV(P, [
+      ['Inventario', inv?.nombre],
+      ['Lote', lotTitle(lot), sec !== 'Sección por definir' ? sec : ''],
+      ['Bodega', b],
+      ['Auditor responsable', t.auditorNombre, apoyo.length ? 'Apoyo: ' + apoyo.map(p => p.nombre).join(', ') : ''],
+      ['Contraparte de bodega', t.contraparte],
+      ['Estado del lote', EST[t.estado].l],
+      ['Inicio', pDT(t.inicio)],
+      ['Término', t.termino ? pDT(t.termino) : t.estado === 'en_curso' ? 'En curso' : '-', pDur(t.inicio, t.termino) ? 'Duración: ' + pDur(t.inicio, t.termino) : ''],
+      ['Acuerdo auditoría / bodega', ok ? 'Confirmado' : 'Pendiente', ok && t.acuerdo.ts ? pDT(t.acuerdo.ts) : '']
+    ]);
+    pdfTotal(P, lot, b, lotTotal(lot, b));
+    const sob = rows.filter(r => r.dif > 0).length, fal = rows.filter(r => r.dif < 0).length, igu = rows.filter(r => r.dif === 0).length;
+    pdfStats(P, [['Productos contados', rows.length], ['Iguales al sistema', igu, igu ? PC.done : null], ['Sobrantes', sob, sob ? PC.live : null], ['Faltantes', fal, fal ? PC.skip : null]]);
+    pdfSection(P, 'Detalle de productos', `${rows.length} ${rows.length === 1 ? 'producto' : 'productos'} · cantidades en la unidad de cada producto`);
+    if (rows.length) {
+      const ub = rows.some(r => r.ubic);
+      const head = ['Código', 'Descripción', 'U/M', ...(ub ? ['Ubicación'] : []), 'Auditoría', 'Bodega', 'Acordado', `Sistema ${b}`, 'Dif.'];
+      const k = ub ? 1 : 0;
+      const body = rows.map(r => [pt(r.c), pt(r.it.desc) + (r.obs ? `\nObs.: ${pt(r.obs)}` : ''), pt(r.it.um || ''), ...(ub ? [pt(r.ubic || '-')] : []), pN(r.a), pN(r.b), pN(r.acord), pN(r.sys), pDif(r.dif)]);
+      const foot = ['Total', '', '', ...(ub ? [''] : []), pN(sumOf(rows, r => r.a)), pN(sumOf(rows, r => r.b)), pN(sumOf(rows, r => r.acord)), pN(sumOf(rows, r => r.sys)), pDif(sumOf(rows.filter(r => r.dif !== null), r => r.dif))];
+      const num = [3, 4, 5, 6, 7].map(i => i + k);
+      pdfTable(P, { head, body, foot, num,
+        cols:{ 0:{ cellWidth:19, fontStyle:'bold' }, 2:{ cellWidth:10 }, ...(ub ? { 3:{ cellWidth:26 } } : {}), [3 + k]:{ cellWidth:17 }, [4 + k]:{ cellWidth:15 }, [5 + k]:{ cellWidth:18, fontStyle:'bold' }, [6 + k]:{ cellWidth:17 }, [7 + k]:{ cellWidth:13 } },
+        cell: d => { if (d.column.index === 7 + k) { const v = rows[d.row.index]?.dif; if (v > 0) { d.cell.styles.textColor = PC.live; d.cell.styles.fontStyle = 'bold'; } else if (v < 0) { d.cell.styles.textColor = PC.skip; d.cell.styles.fontStyle = 'bold'; } } } });
+    } else pdfLine(P, 'Este lote no tiene productos contados.', PC.ink3);
+    pdfLine(P, ok ? `Auditoría (${t.auditorNombre || '-'}) y bodega (${t.contraparte || '-'}) confirmaron las cantidades acordadas el ${pDT(t.acuerdo.ts)}.` : 'La confirmación de acuerdo entre auditoría y bodega está pendiente.', ok ? PC.ink : PC.warn, ok ? PC.done : PC.warn);
+    P.y += 2;
+    const concl = (conclDraft ?? t.conclusiones ?? '').trim();
+    pdfNote(P, 'Conclusiones', concl, 'Sin conclusiones registradas.');
+    pdfSign(P, [['Auditor responsable', t.auditorNombre], ['Contraparte de bodega', t.contraparte]]);
+    await pdfFinish(P, `Informe ${lotLabel(lot)} · ${b}`, `Informe_Lote${pad(lot.numero)}_${b}_${safeName(inv?.nombre)}.pdf`);
+  });
+}
+
+/* ---- Informe consolidado del inventario ---- */
+function pdfAll(){
+  if (!S.catalog) return toast('El catálogo aún se está cargando.', 'err');
+  return pdfRun(async () => {
+    const inv = S.inv; const all = consolidated();
+    const hasE2 = all.some(r => r.c2 !== null) || S.lots.some(l => toma(l, 'E2').estado !== 'libre');
+    const counted = all.filter(r => r.c1 !== null || r.c2 !== null);
+    let rows = counted; const filt = [];
+    const q = norm(S.repQuery);
+    if (S.repMode === 'cons' && (q || S.repOnlyDiff || S.repUncounted)) {
+      rows = all;
+      if (q) { rows = rows.filter(r => r.c.includes(q) || norm(r.it.desc).includes(q)); filt.push(`búsqueda «${S.repQuery.trim()}»`); }
+      if (S.repOnlyDiff) { rows = rows.filter(r => r.d1 || r.d2); filt.push('solo diferencias'); }
+      if (S.repUncounted) { rows = rows.filter(r => r.c1 === null && r.c2 === null); filt.push('solo sin contar'); }
+    }
+    const P = pdfNew(hasE2 ? 'landscape' : 'portrait');
+    const fecha = inv?.fecha ? inv.fecha.split('-').reverse().join('-') : fmtD(inv?.creado);
+    pdfHeader(P, { title:'Informe consolidado', sub:`${inv?.nombre || ''} · fecha del inventario ${fecha} · inventario ${inv?.estado === 'cerrado' ? 'cerrado' : 'abierto'}` });
+    const st = k => S.lots.filter(l => toma(l, 'E1').estado === k).length;
+    const nT = S.lots.length, term = st('terminado');
+    pdfBar(P, 'Avance de la toma en bodega E1', nT ? term / nT : 0, `${term} de ${nT} lotes terminados (${nT ? Math.round(term / nT * 100) : 0}%)`);
+    pdfStats(P, [['Lotes terminados', term, term ? PC.done : null], ['En curso', st('en_curso'), st('en_curso') ? PC.live : null], ['Sin tomar', st('libre')], ['No inventariados', st('no_inventariado'), st('no_inventariado') ? PC.skip : null]]);
+    const sob = all.filter(r => r.d1 > 0 || r.d2 > 0).length, fal = all.filter(r => r.d1 < 0 || r.d2 < 0).length;
+    pdfStats(P, [['Productos contados', counted.length, null, `de ${S.catalogList.length} en catálogo`], ['Unidades contadas E1', pN(sumOf(all, r => r.c1))], ['Productos sobrantes', sob, sob ? PC.live : null], ['Productos faltantes', fal, fal ? PC.skip : null]]);
+    if (hasE2) { const s2 = k => S.lots.filter(l => toma(l, 'E2').estado === k).length; pdfLine(P, `Bodega E2: ${s2('terminado')} lotes terminados, ${s2('en_curso')} en curso, ${pN(sumOf(all, r => r.c2))} unidades contadas.`); }
+    const prel = all.filter(r => r.p1 || r.p2).length;
+    if (prel) pdfLine(P, `${prel} ${prel === 1 ? 'producto tiene' : 'productos tienen'} cantidades preliminares (lote sin terminar o sin cantidad acordada); se marcan con * en las tablas.`, PC.warn, PC.warn);
+    P.y += 2;
+
+    // lotes tomados
+    const tomas = S.lots.flatMap(l => (hasE2 ? BODEGAS : ['E1']).map(b => [l, b, toma(l, b)])).filter(([l, b, t]) => t.estado !== 'libre' || lotTotal(l, b).n);
+    pdfSection(P, 'Lotes inventariados', `${tomas.length} ${tomas.length === 1 ? 'toma' : 'tomas'} · ${st('libre')} ${st('libre') === 1 ? 'lote sin tomar' : 'lotes sin tomar'} en E1`);
+    if (tomas.length) {
+      const kb = hasE2 ? 1 : 0;
+      pdfTable(P, {
+        head:['Lote', ...(hasE2 ? ['Bod.'] : []), 'Estado', 'Auditor', 'Contraparte', 'Inicio', 'Término', 'Productos', 'Total contado'],
+        body: tomas.map(([l, b, t]) => { const x = lotTotal(l, b); return [pt(pad(l.numero) + (l.nombre ? ' · ' + l.nombre : '')), ...(hasE2 ? [b] : []), pt(EST[t.estado].l), pt(t.auditorNombre || '-'), pt(t.contraparte || '-'), pDT(t.inicio), pDT(t.termino), x.n ? String(x.n) : '-', x.n ? pN(x.tot) + (x.prov ? ' *' : '') : '-']; }),
+        foot:['Total', ...(hasE2 ? [''] : []), '', '', '', '', '', String(sumOf(tomas, ([l, b]) => lotTotal(l, b).n)), pN(sumOf(tomas, ([l, b]) => lotTotal(l, b).tot))],
+        num:[6 + kb, 7 + kb],
+        cols:{ 0:{ cellWidth:16, fontStyle:'bold' }, [1 + kb]:{ cellWidth:24, fontStyle:'bold' }, [4 + kb]:{ cellWidth:27 }, [5 + kb]:{ cellWidth:27 }, [6 + kb]:{ cellWidth:17 }, [7 + kb]:{ cellWidth:22 } },
+        cell: d => { if (d.column.index === 1 + kb) { const t = tomas[d.row.index][2]; d.cell.styles.textColor = PC[EST_PC[t.estado]]; } }
+      });
+    } else pdfLine(P, 'Todavía no se ha tomado ningún lote.', PC.ink3);
+
+    // consolidado por producto
+    pdfSection(P, 'Consolidado por producto', filt.length ? `Filtro: ${filt.join(', ')} · ${rows.length} productos` : `${rows.length} ${rows.length === 1 ? 'producto contado' : 'productos contados'}`);
+    if (rows.length) {
+      const e2 = hasE2 ? [['Sist. E2', r => pN(r.it.e2)], ['Cont. E2', r => r.c2 === null ? '-' : pN(r.c2) + (r.p2 ? ' *' : '')], ['Dif. E2', r => pDif(r.d2)]] : [];
+      const head = ['Código', 'Descripción', 'U/M', 'Lotes', 'Sist. E1', 'Cont. E1', 'Dif. E1', ...e2.map(x => x[0])];
+      const body = rows.map(r => [pt(r.c), pt(r.it.desc), pt(r.it.um || ''), pt(r.lote || '-'), pN(r.it.e1), r.c1 === null ? '-' : pN(r.c1) + (r.p1 ? ' *' : ''), pDif(r.d1), ...e2.map(x => x[1](r))]);
+      const foot = ['Total', '', '', '', pN(sumOf(rows, r => r.it.e1)), pN(sumOf(rows, r => r.c1)), pDif(sumOf(rows.filter(r => r.d1 !== null), r => r.d1)),
+        ...(hasE2 ? [pN(sumOf(rows, r => r.it.e2)), pN(sumOf(rows, r => r.c2)), pDif(sumOf(rows.filter(r => r.d2 !== null), r => r.d2))] : [])];
+      const nw = hasE2 ? 18 : 17;
+      pdfTable(P, { head, body, foot, num:[4, 5, 6, 7, 8, 9],
+        cols:{ 0:{ cellWidth:19, fontStyle:'bold' }, 2:{ cellWidth:10 }, 3:{ cellWidth: hasE2 ? 26 : 20 }, 4:{ cellWidth:nw }, 5:{ cellWidth:nw, fontStyle:'bold' }, 6:{ cellWidth:nw }, ...(hasE2 ? { 7:{ cellWidth:nw }, 8:{ cellWidth:nw, fontStyle:'bold' }, 9:{ cellWidth:nw } } : {}) },
+        cell: d => { const i = d.column.index; if (i === 6 || i === 9) { const r = rows[d.row.index]; const v = i === 6 ? r?.d1 : r?.d2; if (v > 0) { d.cell.styles.textColor = PC.live; d.cell.styles.fontStyle = 'bold'; } else if (v < 0) { d.cell.styles.textColor = PC.skip; d.cell.styles.fontStyle = 'bold'; } } } });
+      if (rows.some(r => r.p1 || r.p2)) pdfLine(P, '* Preliminar: el lote no está terminado o la cantidad no está acordada entre auditoría y bodega.', PC.ink3);
+      if (!filt.length && counted.length < S.catalogList.length) pdfLine(P, `${S.catalogList.length - counted.length} productos del catálogo todavía no se cuentan (en Informes, Consolidado, el filtro «Solo sin contar» los lista).`, PC.ink3);
+    } else pdfLine(P, 'No hay productos para mostrar.', PC.ink3);
+
+    pdfSign(P, [['Encargado de inventario', ''], ['V°B° Bodega', '']]);
+    await pdfFinish(P, 'Informe consolidado', `Consolidado_${safeName(inv?.nombre)}_${new Date().toISOString().slice(0, 10)}.pdf`);
+  });
+}
+
+/* ====================================================================
    VISTAS
    ==================================================================== */
 const VIEWS = {};
@@ -2154,9 +2538,9 @@ function openTakeLot(lotId){
   m.update = paint; paint();
   if (BODEGAS.filter(b => !['terminado', 'no_inventariado'].includes(toma(lot0, b).estado)).length === 1) $$('.bod-opt:not(:disabled)', m.el)[0]?.click();
   ok.onclick = async () => {
-    ok.disabled = true;
+    const label = ok.textContent; ok.disabled = true; ok.textContent = 'Tomando el lote…';
     try { await takeLot(lotId, sel, cp.value.trim()); m.close(); }
-    catch (e) { toast(e.message, 'err'); ok.disabled = false; }
+    catch (e) { toast(e.message, 'err'); ok.disabled = false; ok.textContent = label; }
   };
 }
 async function takeLot(lotId, b, contraparte){
@@ -2187,8 +2571,9 @@ async function takeLot(lotId, b, contraparte){
    FLUJO DE TRABAJO: Identificación → Conteo → Conciliación → Informe
    ==================================================================== */
 function workCtx(){ const w = S.work; if (!w) return null; const lot = lotById(w.lotId); if (!lot) return null; return { w, lot, t: toma(lot, w.bodega) }; }
-function pingPresence(){ const w = S.work; if (!w || !S.user) return; S.be.set('presence', S.user.id, { userId:S.user.id, nombre:S.user.nombre, invId:w.invId, lotId:w.lotId, bodega:w.bodega, paso:w.paso, rol:w.rol, ts:now() }).catch(() => {}); }
-setInterval(() => { if (S.view === 'work') pingPresence(); }, 45000);
+let _pp = { t:0, k:'' };
+function pingPresence(){ const w = S.work; if (!w || !S.user) return; const k = `${w.lotId}|${w.bodega}|${w.paso}|${w.rol}`; if (k === _pp.k && now() - _pp.t < 120000) return; _pp = { t:now(), k }; S.be.set('presence', S.user.id, { userId:S.user.id, nombre:S.user.nombre, invId:w.invId, lotId:w.lotId, bodega:w.bodega, paso:w.paso, rol:w.rol, ts:now() }).catch(() => {}); }
+setInterval(() => { if (S.view === 'work' && document.visibilityState === 'visible') pingPresence(); }, 150000);
 function leaveWork(){ if (S.user) S.be.remove('presence', S.user.id).catch(() => {}); }
 
 const STEPS = {};
@@ -2517,7 +2902,7 @@ STEPS[4] = {
     el.innerHTML = `<div class="doc"><div class="doc-h"><span class="eyebrow">Paso 4 de 4</span><h2 style="font-size:22px">Informe del lote</h2><p class="muted">Revisa el resultado, escribe las conclusiones y termina el lote. Si no alcanzan a completarlo, libéralo para que otra persona lo retome.</p></div>
       <div class="panel-b" style="display:grid;gap:14px"><div id="rep-dyn" style="display:grid;gap:14px"></div>
       <div class="field"><label class="field-label" for="rep-concl">Conclusiones</label><textarea id="rep-concl" class="inp" rows="4" placeholder="Hallazgos, causas de diferencias, estado del orden y rotulado, acuerdos con bodega…">${esc(draft ?? t.conclusiones ?? '')}</textarea></div></div>
-      <div class="doc-f"><div class="btn-row"><button class="btn" data-act="step" data-s="3">${IC.back} Conciliación</button><button class="btn ghost" data-act="exportMine">${IC.download} Excel</button></div><div class="btn-row"><button class="btn danger-o" data-act="release">Liberar lote</button><button class="btn primary lg" data-act="finish">${IC.lock} Terminar lote</button></div></div></div>`;
+      <div class="doc-f"><div class="btn-row"><button class="btn" data-act="step" data-s="3">${IC.back} Conciliación</button><button class="btn ghost" data-act="pdfMine">${IC.file} PDF</button><button class="btn ghost" data-act="exportMine">${IC.download} Excel</button></div><div class="btn-row"><button class="btn danger-o" data-act="release">Liberar lote</button><button class="btn primary lg" data-act="finish">${IC.lock} Terminar lote</button></div></div></div>`;
     $('#rep-concl').addEventListener('input', () => this.saveDraft());
     this.update();
   },
@@ -2693,16 +3078,17 @@ async function adminLotAction(lotId, b, act){
 }
 function openReport(lotId, b){
   const l = lotById(lotId); if (!l) return;
-  const m = openModal({ title:`Informe · ${lotLabel(l)} · ${b}`, sub: esc(l.nombre || lotSection(l)), size:'xl', body:`<div id="rp" style="display:grid;gap:14px"></div>`, foot:`<button class="btn" data-close>Cerrar</button><button class="btn primary" id="rp-x">${IC.download} Exportar Excel</button>` });
+  const m = openModal({ title:`Informe · ${lotLabel(l)} · ${b}`, sub: esc(l.nombre || lotSection(l)), size:'xl', body:`<div id="rp" style="display:grid;gap:14px"></div>`, foot:`<button class="btn ghost" data-close>Cerrar</button><button class="btn" id="rp-x">${IC.download} Excel</button><button class="btn primary" id="rp-p">${IC.file} Informe PDF</button>` });
   const paint = () => { const lot = lotById(lotId); if (lot) $('#rp', m.el).innerHTML = reportHTML(lot, b); };
   m.update = paint; paint();
   $('#rp-x', m.el).onclick = () => exportLot(lotById(lotId), b);
+  $('#rp-p', m.el).onclick = () => pdfLot(lotById(lotId), b);
 }
 
 /* ---- Informes ---- */
 TAB.reports = {
   render(el){
-    el.innerHTML = `<div class="ctx">${invPicker()}<button class="btn primary xl" data-act="exportAll">${IC.download} Exportar Excel completo</button></div>
+    el.innerHTML = `<div class="ctx">${invPicker()}<div class="btn-row exp-btns"><button class="btn primary xl" data-act="pdfAll">${IC.file} Informe PDF</button><button class="btn xl" data-act="exportAll">${IC.download} Excel completo</button></div></div>
       ${S.invs.length ? `<div class="toolbar"><div class="seg" id="rep-mode"><button class="${S.repMode === 'lote' ? 'on' : ''}" data-act="repMode" data-m="lote">Por lote</button><button class="${S.repMode === 'cons' ? 'on' : ''}" data-act="repMode" data-m="cons">Consolidado</button></div>${S.repMode === 'lote' ? '<span class="grow"></span>' : ''}
         <div class="search-box">${IC.search}<input class="inp" id="rep-q" placeholder="Buscar código o descripción" value="${esc(S.repQuery)}"></div>
         <label class="switch"><input type="checkbox" id="rep-diff" ${S.repOnlyDiff ? 'checked' : ''}>Solo diferencias</label>${S.repMode === 'cons' ? `<label class="switch"><input type="checkbox" id="rep-unc" ${S.repUncounted ? 'checked' : ''}>Solo sin contar</label>` : ''}</div><div id="rep-dyn" style="display:grid;gap:18px"></div>` : noInvHTML()}`;
@@ -2948,6 +3334,8 @@ const ACT = {
   repMode: el => { S.repMode = el.dataset.m; TAB.reports.render($('#tab-root')); },
   openRep: el => openReport(el.dataset.lot, el.dataset.b),
   exportAll: () => exportAll(),
+  pdfAll: () => pdfAll(),
+  pdfMine: () => { const c = workCtx(); if (c) pdfLot(c.lot, c.w.bodega, $('#rep-concl')?.value); },
   ubicRecalc: async () => { if (!(await confirmBox('Secciones automáticas', 'Se borrarán las secciones escritas a mano en los lotes del inventario seleccionado. Cada lote mostrará la sección según las ubicaciones de los productos contados en él.', { ok:'Usar secciones automáticas' }))) return; await S.be.batch(S.lots.map(l => ({ coll:'lots', id:l.id, data:{ seccion: '' }, merge:true }))); toast('Secciones actualizadas', 'ok'); },
   fbSave: () => { try { const c = parseFbConfig($('#fb-cfg').value); LS.set('invlote.cfg', { backend:'firebase', firebase:c }); location.reload(); } catch (e) { toast(e.message, 'err'); } },
   fbOff: () => { LS.set('invlote.cfg', { backend:'local' }); location.reload(); },
@@ -2984,6 +3372,10 @@ async function checkUpdate(){
 }
 setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 5 * 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude\.ai$|claudeusercontent|anthropic/.test(location.hostname))
+  navigator.serviceWorker.register('sw.js').catch(e => console.warn('Sin modo offline:', e));
+try { navigator.storage?.persist?.(); } catch {}
 
 boot().catch(e => { console.error(e); $('#app').innerHTML = `<main class="page"><div class="banner">No se pudo iniciar la aplicación: ${esc(e.message)}</div></main>`; });
 </script>

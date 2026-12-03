@@ -3,8 +3,9 @@
 App web de un solo archivo (`index.html`) para inventariar por lotes con doble conteo
 (auditoría + bodega), estado de lotes en vivo, panel para encargados e informes.
 
-Funciona en celular, tablet y computador. No necesita instalación: se abre en el navegador
-(Chrome recomendado) y se puede "Agregar a pantalla de inicio".
+Funciona en celular, tablet y computador, **también sin internet** (ver «Sin internet» más abajo).
+No necesita tienda de apps: se abre en el navegador (Chrome recomendado) y conviene instalarla con
+"Agregar a pantalla de inicio".
 
 ---
 
@@ -72,7 +73,7 @@ pestañas: una con `admin1` y otra con `auditor1`.
 9. **Panel → Inventarios → Nuevo inventario** → sube el Excel del catálogo.
 
 Con Firebase, cada conteo se ve al instante en todos los dispositivos, y si se corta la
-señal en la bodega, los conteos se guardan en el teléfono y se envían al volver la conexión.
+señal en la bodega, todo se guarda en el equipo y se envía solo al volver la conexión.
 
 **Pasar datos del modo local a la nube:** en modo local, *Ajustes → Exportar respaldo*;
 luego, conectado a Firebase, *Ajustes → Importar respaldo*.
@@ -162,8 +163,15 @@ tarjetas de lote, en la ficha del lote del encargado y en el Excel (hoja Lotes, 
   cuánto tuvo actividad; feed de cada registro y grilla de lotes.
 - **Lotes:** tabla completa; al abrir un lote: liberar, cerrar, reabrir para recontar
   (conservando o borrando conteos), marcar no inventariado, editar nombre/sección, historial.
-- **Informes:** por lote y consolidado (sistema vs contado en E1 y E2) y **exportación a
-  Excel** con 3 hojas: Consolidado, Conteos (auditoría y bodega por separado) y Lotes.
+- **Informes:** por lote y consolidado (sistema vs contado en E1 y E2), con dos formatos:
+  - **Informe PDF** formal, listo para imprimir o enviar. El de lote trae los datos del lote, la
+    cantidad total contada, el detalle de productos con totales, las conclusiones y líneas de firma
+    para el auditor y la contraparte. El consolidado trae el avance, los lotes inventariados y el
+    consolidado por producto (si en la pantalla Consolidado hay un filtro activo, el PDF sale con
+    ese filtro).
+  - **Excel** con 3 hojas: Consolidado, Conteos (auditoría y bodega por separado) y Lotes.
+
+  El auditor también puede descargar el PDF o el Excel de su lote en el paso 4 (Informe).
 - **Inventarios, Usuarios, Ajustes** (ubicaciones, conexión, respaldo).
 
 ### Ubicaciones
@@ -173,13 +181,47 @@ o un JSON simple `{"CODIGO": ["Rack 1 · Sección 2 · Altura 3"]}`).
 
 ---
 
+### Sin internet
+La bodega puede tener mala señal o ninguna. La app está hecha para seguir funcionando igual:
+- **Todo se guarda primero en el equipo** (tomar un lote, contar, conciliar, terminar, liberar) y la
+  app sigue al instante, sin esperar a la nube. Cuando vuelve la señal, los cambios se envían solos.
+- Arriba se ve el estado: verde **En línea**, ámbar **Enviando…** (con la cantidad de cambios por
+  enviar) o rojo **Sin conexión**. Al terminar de enviar aparece «Listo: lo guardado sin señal ya
+  se envió a la nube».
+- **La app abre sin internet**: queda guardada en el equipo, junto con el lector de códigos de barras
+  y el generador de PDF. Para eso hay que **abrirla una vez con internet** en cada equipo (idealmente
+  antes de entrar a la bodega) e iniciar sesión.
+- Si la señal es muy lenta, tomar un lote espera la nube hasta 6 segundos y luego sigue sin ella.
+- Recomendación para tablets y teléfonos: instalar la app con *Agregar a pantalla de inicio* (Chrome
+  en Android, Safari en iPhone/iPad). Así el sistema no borra los datos guardados del navegador.
+- No borrar los datos del navegador ni usar modo incógnito mientras haya cambios **por enviar**.
+- Si dos personas toman el mismo lote sin señal al mismo tiempo, al volver la conexión queda la
+  última toma enviada (con señal, la app lo impide). Los conteos nunca se pierden: cada registro es
+  independiente.
+
 ### Actualizaciones
 Cada vez que se sube una versión nueva a GitHub, la app abierta muestra el aviso **«Hay una versión
 nueva de la app»** con un botón *Actualizar* (revisa al volver a la pestaña y cada 5 minutos). La
 versión instalada aparece en la pantalla de ingreso y en *Ajustes*. GitHub Pages puede tardar hasta
 10 minutos en entregar la versión nueva.
 
-## 4. Seguridad: qué tener en cuenta
+## 4. Capacidad de la base de datos (Firestore)
+La base aguanta de sobra el tamaño de un inventario: cada registro de conteo ocupa menos de 1 KB, así
+que 100.000 conteos son unos 40 MB, frente a 1 GB gratis de almacenamiento. El catálogo se guarda en
+bloques de 1.000 productos.
+
+El límite real del plan gratuito (Spark) son las **operaciones por día**: 50.000 lecturas y 20.000
+escrituras. Cada conteo es una escritura, y cada equipo abierto lo recibe como una lectura. Con 8
+equipos y 3.000 conteos en el día ya son unas 24.000 lecturas, y cada vez que se abre la app se leen
+de nuevo los conteos del inventario. En un día grande de inventario se puede pasar el límite, y en ese
+caso Firestore deja de responder hasta el día siguiente.
+
+Recomendación: en Firebase pasa el proyecto al plan **Blaze (pago por uso)** y crea una alerta de
+presupuesto. Mantiene las mismas cuotas gratis cada día y solo cobra lo que las supere, del orden de
+centavos de dólar por día de inventario. La app ya reduce escrituras: la presencia «quién está
+contando» se actualiza cada 2 a 3 minutos y no en cada registro.
+
+## 5. Seguridad: qué tener en cuenta
 - El acceso es con **usuario + PIN**; el PIN se guarda cifrado (hash), no en texto.
 - La app pide usuario y PIN, pero las reglas de Firestore solo exigen la sesión anónima de
   Firebase. Alguien con conocimientos técnicos y el link podría leer o escribir la base sin
@@ -200,6 +242,9 @@ versión instalada aparece en la pantalla de ingreso y en *Ajustes*. GitHub Page
 |---|---|
 | `index.html` | La app completa (encargados y auditores) |
 | `assets/ilustraciones/` | Ilustraciones del kit de diseño Índigo (deben quedar junto a `index.html`) |
+| `sw.js` | Guarda la app en el equipo para que abra sin internet |
+| `manifest.webmanifest`, `assets/icons/` | Permiten instalar la app en la pantalla de inicio |
+| `assets/pdf/` | Generador de informes PDF (jsPDF y jsPDF-AutoTable, licencia MIT). Debe quedar junto a `index.html` |
 | `assets/zxing/` | Lector de códigos de barras (zxing-cpp en WebAssembly, licencia MIT). Debe quedar junto a `index.html` |
 | `version.json` | Número de la última versión publicada (lo usa el aviso de actualización) |
 | `firestore.rules` | Reglas de seguridad para Firestore |
